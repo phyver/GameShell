@@ -289,7 +289,6 @@ to make sure the mission is initialized properly.")" >&2
   rm -f "$env_before" "$env_after"
 
   __log_action "$MISSION_NB" "START"
-  [ -z "$quiet" ] && rm -f "$GSH_TMP/hint_step_$MISSION_NB"
 
   if [ -z "$GSH_QUIET_INTRO" ] && [ -z "$quiet" ]
   then
@@ -485,6 +484,10 @@ __gsh_clean() {
   if [ -f "$MISSION_DIR/clean.sh" ]
   then
     mission_source "$MISSION_DIR/clean.sh"
+  fi
+  if [ "$GSH_LAST_ACTION" != "check_false" ] && [ "$GSH_LAST_ACTION" != "assert" ]
+  then
+    rm -f "$GSH_TMP/hint_step_$MISSION_NB"
   fi
   unset GSH_LAST_ACTION
 }

@@ -75,8 +75,8 @@ _gsh_hint() (
       return 1
       ;;
     *)
-      step="$1"
-      if [ "$step" -lt 1 ] || [ "$step" -gt "$total" ]
+      step=$(expr "$1" + 0 2>/dev/null)
+      if [ -z "$step" ] || [ "$step" -lt 1 ] || [ "$step" -gt "$total" ]
       then
         echo "$(eval_gettext "Error: hint number must be between 1 and \$total.")" >&2
         [ -n "$tmp_src" ] && rm -f "$tmp_src"
@@ -93,7 +93,7 @@ _gsh_hint() (
     awk '/^---[[:space:]]*$/ { print ""; next } { print }' "$src_file" > "$tmp_out"
   else
     awk -v target="$step" '
-      BEGIN { cur = 1 }
+      BEGIN { cur = 1; target = target + 0 }
       /^---[[:space:]]*$/ { cur++; next }
       cur == target { print }
     ' "$src_file" > "$tmp_out"
