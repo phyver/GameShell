@@ -21,6 +21,10 @@ gsh goal [N]
   show the current mission's goal
   if N is given, show the goal for mission N
 
+gsh hint [N|all]
+  show a hint for the current mission
+  if N or all is given, show hint N or all hints
+
 gsh help
   short help message
 

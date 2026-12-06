@@ -282,7 +282,7 @@ then
 
   # remove translation text files for GameShell and standard translation text
   # files for individual missions
-  for dir in "$GSH_ROOT/i18n"/* goal skip treasure-msg
+  for dir in "$GSH_ROOT/i18n"/* goal hint skip treasure-msg
   do
     dir=$(basename "$dir")
     find "$GSH_ROOT" -path "*/$dir/*.txt" | while read -r txt_file

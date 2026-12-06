@@ -1,0 +1,119 @@
+#!/usr/bin/env sh
+
+. gsh_gettext.sh
+
+# display a hint for the current mission
+_gsh_hint() (
+  [ -z "$MISSION_NB" ] && MISSION_NB="$(_gsh_pcm)"
+  [ -z "$MISSION_DIR" ] && MISSION_DIR="$(missiondir "$MISSION_NB")"
+
+  [ -z "$MISSION_DIR" ] && return 1
+
+  src_file=""
+  tmp_src=""
+
+  if [ -f "$MISSION_DIR/hint.sh" ]
+  then
+    . "$GSH_ROOT/lib/mission_source.sh"
+    tmp_src="$(mktemp)"
+    mission_source "$MISSION_DIR/hint.sh" > "$tmp_src"
+    src_file="$tmp_src"
+  elif [ -f "$MISSION_DIR/hint.txt" ]
+  then
+    src_file="$MISSION_DIR/hint.txt"
+  else
+    src_file="$(TEXTDOMAIN="$(textdomainname "$MISSION_DIR")" eval_gettext '$MISSION_DIR/hint/en.txt')"
+    case "${LANGUAGE:-${LC_ALL:-$LANG}}" in
+      ko*)
+        [ -f "$MISSION_DIR/hint/ko.txt" ] && src_file="$MISSION_DIR/hint/ko.txt"
+        ;;
+    esac
+    if [ ! -f "$src_file" ] && [ -f "$MISSION_DIR/hint/ko.txt" ]
+    then
+      src_file="$MISSION_DIR/hint/ko.txt"
+    fi
+  fi
+
+  if [ -z "$src_file" ] || [ ! -s "$src_file" ]
+  then
+    [ -n "$tmp_src" ] && rm -f "$tmp_src"
+    echo "$(eval_gettext "No hint is available for mission \$MISSION_NB.")"
+    return 0
+  fi
+
+  total=$(awk 'BEGIN { n = 1 } /^---[[:space:]]*$/ { n++ } END { print n }' "$src_file")
+  state_file="$GSH_TMP/hint_step_$MISSION_NB"
+
+  if [ "$total" -le 1 ] && [ -z "$1" ]
+  then
+    parchment "$src_file" | pager
+    [ -n "$tmp_src" ] && rm -f "$tmp_src"
+    return 0
+  fi
+
+  mode="step"
+  case "${1:-}" in
+    "")
+      prev=0
+      if [ -f "$state_file" ]
+      then
+        prev=$(cat "$state_file" 2>/dev/null)
+        case "$prev" in
+          "" | *[!0-9]*) prev=0 ;;
+        esac
+      fi
+      step=$((prev + 1))
+      [ "$step" -gt "$total" ] && step="$total"
+      ;;
+    all)
+      mode="all"
+      step="$total"
+      ;;
+    *[!0-9]*)
+      echo "$(gettext "Usage: gsh hint [N|all]")" >&2
+      [ -n "$tmp_src" ] && rm -f "$tmp_src"
+      return 1
+      ;;
+    *)
+      step="$1"
+      if [ "$step" -lt 1 ] || [ "$step" -gt "$total" ]
+      then
+        echo "$(eval_gettext "Error: hint number must be between 1 and \$total.")" >&2
+        [ -n "$tmp_src" ] && rm -f "$tmp_src"
+        return 1
+      fi
+      ;;
+  esac
+
+  [ -d "$GSH_TMP" ] && echo "$step" > "$state_file"
+
+  tmp_out="$(mktemp)"
+  if [ "$mode" = "all" ]
+  then
+    awk '/^---[[:space:]]*$/ { print ""; next } { print }' "$src_file" > "$tmp_out"
+  else
+    awk -v target="$step" '
+      BEGIN { cur = 1 }
+      /^---[[:space:]]*$/ { cur++; next }
+      cur == target { print }
+    ' "$src_file" > "$tmp_out"
+  fi
+
+  parchment "$tmp_out" | pager
+  rm -f "$tmp_out"
+  [ -n "$tmp_src" ] && rm -f "$tmp_src"
+
+  if [ "$mode" != "all" ] && [ "$total" -gt 1 ]
+  then
+    if [ "$step" -lt "$total" ]
+    then
+      echo "$(eval_gettext "Hint \$step/\$total: run 'gsh hint' again for the next hint.")"
+    else
+      echo "$(eval_gettext "Hint \$step/\$total: all hints shown (use 'gsh hint 1' or 'gsh hint all' to review).")"
+    fi
+  fi
+)
+
+_gsh_hint "$@"
+
+# vim: shiftwidth=2 tabstop=2 softtabstop=2
