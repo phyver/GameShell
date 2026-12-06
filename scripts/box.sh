@@ -85,6 +85,19 @@ then
   exit 1
 fi
 
+# keep UTF-8 when locale is Korean or input cannot be converted to tmp_encoding
+if [ -n "$tmp_encoding" ]
+then
+  case "${LANGUAGE:-${LC_ALL:-$LANG}}" in
+    ko*) tmp_encoding="" ;;
+  esac
+  if [ -n "$tmp_encoding" ] && [ "$filename" != "-" ] &&
+    ! iconv -f UTF-8 -t "$tmp_encoding" "$filename" >/dev/null 2>&1
+  then
+    tmp_encoding=""
+  fi
+fi
+
 encode() {
   input=${1:--}
   if [ -z "$tmp_encoding" ]
