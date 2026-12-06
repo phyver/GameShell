@@ -1,0 +1,39 @@
+msgid   ""
+msgstr  "Content-Type: text/plain; charset=UTF-8\n"
+        "Content-Transfer-Encoding: 8bit\n"
+
+#, sh-format
+msgid   "$GSH_HOME/Castle/Main_building/Throne_room"
+msgstr  ""
+
+msgid   "$GSH_HOME/Castle/Cellar"
+msgstr  ""
+
+# path for the text file containing the goal
+msgid   "$MISSION_DIR/goal/en.txt"
+msgstr  "$MISSION_DIR/goal/ko.txt"
+
+# path for the text file containing the hint
+msgid   "$MISSION_DIR/hint/en.txt"
+msgstr  "$MISSION_DIR/hint/ko.txt"
+
+# path for the text file containing the skip message
+msgid   "$MISSION_DIR/skip/en.txt"
+msgstr  "$MISSION_DIR/skip/ko.txt"
+
+# path for the text file containing the treasure message
+msgid   "$MISSION_DIR/treasure-msg/en.txt"
+msgstr  "$MISSION_DIR/treasure-msg/ko.txt"
+
+msgid   "The previous to last command is too complex."
+msgstr  "마지막에서 두 번째 명령이 너무 복잡합니다. 'cd' 또는 'cd ~'를 사용해 보세요."
+
+msgid   "The previous to last command must take you to the starting point."
+msgstr  "마지막에서 두 번째 명령은 시작 위치로 돌아가는 명령이어야 합니다."
+
+msgid   "You are not in the throne room."
+msgstr  "아직 왕좌의 방(Throne_room)에 있지 않습니다."
+
+#, sh-format
+msgid   "You have been teleported to"
+msgstr  "다음 위치로 이동되었습니다:"
