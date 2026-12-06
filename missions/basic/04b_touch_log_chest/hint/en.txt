@@ -1,0 +1,20 @@
+Hint (1/3)
+==========
+
+Move into your chest directory (``~/Forest/Hut/Chest``) first,
+or specify the full path directly with ``touch``.
+---
+Hint (2/3)
+==========
+
+Use ``touch FILE1 FILE2`` to create empty files. Do not use ``mkdir``
+(which creates directories).
+---
+Hint (3/3)
+==========
+
+Run the following commands and then check your mission:
+
+  cd ~/Forest/Hut/Chest
+  touch adventure.log todo.txt
+  gsh check
