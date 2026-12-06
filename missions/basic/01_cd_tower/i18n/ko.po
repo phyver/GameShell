@@ -23,7 +23,7 @@ msgid   "$MISSION_DIR/treasure-msg/en.txt"
 msgstr  "$MISSION_DIR/treasure-msg/ko.txt"
 
 msgid   "You are not at the top of the tower!"
-msgstr  "아직 탑 꼭대기에 도착하지 않았습니다!"
+msgstr  "아직 중앙탑 꼭대기(Top_of_the_tower)에 도착하지 않았습니다!"
 
 msgid   "You need to start over from the start."
-msgstr  "처음 시작 위치에서 다시 출발해야 합니다."
+msgstr  "시작 위치로 돌아가 다시 출발합니다."

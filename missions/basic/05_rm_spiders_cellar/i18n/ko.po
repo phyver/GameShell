@@ -23,10 +23,10 @@ msgid   "$MISSION_DIR/treasure-msg/en.txt"
 msgstr  "$MISSION_DIR/treasure-msg/ko.txt"
 
 msgid   "There still are spiders in the cellar!"
-msgstr  "아직 지하실(Cellar)에 거미(spider)가 남아 있습니다!"
+msgstr  "아직 지하실(Cellar)에 거미(spider) 파일이 남아 있습니다!"
 
 msgid   "You removed a bat!"
-msgstr  "박쥐(bat)를 지워 버렸습니다! 거미만 삭제해야 합니다."
+msgstr  "박쥐(bat) 파일을 삭제했습니다! 거미 파일만 삭제해야 합니다."
 
 msgid   "bat"
 msgstr  ""

@@ -27,13 +27,13 @@ msgid   "$MISSION_DIR/treasure-msg/en.txt"
 msgstr  "$MISSION_DIR/treasure-msg/ko.txt"
 
 msgid   "I only wanted the standards!"
-msgstr  "깃발(standard)만 복사해야 합니다! 다른 물건이 보관함에 들어 있습니다."
+msgstr  "보관함에는 깃발(standard) 파일만 복사해야 합니다! 다른 파일이 섞여 있습니다."
 
 msgid   "I wanted all the standards!"
-msgstr  "4개의 깃발(standard_1~4)을 모두 복사해야 합니다!"
+msgstr  "대연회장의 깃발 파일 4개(standard_1~standard_4)를 모두 복사해 주세요!"
 
 msgid   "You changed the contents of the great hall!"
-msgstr  "대연회장(Great_hall)의 원본 파일이 변경되거나 사라졌습니다!"
+msgstr  "대연회장(Great_hall)의 원본 파일이 변경되었거나 사라졌습니다! 'cp'로 복사하세요."
 
 msgid   "decorative_shield"
 msgstr  ""

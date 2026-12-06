@@ -20,8 +20,8 @@ msgstr  "$MISSION_DIR/hint/ko.txt"
 
 #, sh-format
 msgid   "'$name' is a directory, not a file. Use 'touch' instead of 'mkdir'."
-msgstr  "'$name'은(는) 파일이 아니라 디렉터리입니다. 'mkdir' 대신 'touch'를 사용해 주세요."
+msgstr  "입력한 '$name' 항목은 파일이 아니라 디렉터리입니다. 'mkdir' 대신 'touch'를 사용하세요."
 
 #, sh-format
 msgid   "File '$name' does not exist in your chest."
-msgstr  "보관함(Chest) 안에 '$name' 파일이 아직 존재하지 않습니다."
+msgstr  "보관함(Chest) 안에 '$name' 파일이 아직 없습니다."

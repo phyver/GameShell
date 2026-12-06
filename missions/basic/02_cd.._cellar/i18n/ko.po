@@ -23,7 +23,7 @@ msgid   "$MISSION_DIR/treasure-msg/en.txt"
 msgstr  "$MISSION_DIR/treasure-msg/ko.txt"
 
 msgid   "You are not in the cellar..."
-msgstr  "아직 지하실(Cellar)에 있지 않습니다..."
+msgstr  "아직 지하실(Cellar)에 도착하지 않았습니다."
 
 msgid   "barrel_of_apples"
 msgstr  ""

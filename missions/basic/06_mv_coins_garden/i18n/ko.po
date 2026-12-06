@@ -28,15 +28,15 @@ msgstr  "$MISSION_DIR/treasure-msg/ko.txt"
 
 #, sh-format
 msgid   "The coin '$coin_name' has been tampered with..."
-msgstr  "동전 '$coin_name'의 내용이 훼손되었습니다..."
+msgstr  "보관함의 '$coin_name' 파일 내용이 원본과 다릅니다."
 
 #, sh-format
 msgid   "The coin '$coin_name' is not in the chest!"
-msgstr  "동전 '$coin_name'이(가) 보관함(Chest)에 없습니다!"
+msgstr  "보관함(Chest)에 '$coin_name' 파일이 없습니다!"
 
 #, sh-format
 msgid   "The coin '$coin_name' is still in the garden!"
-msgstr  "동전 '$coin_name'이(가) 아직 정원(Garden)에 남아 있습니다!"
+msgstr  "정원(Garden)에 '$coin_name' 파일이 아직 남아 있습니다! 'cp' 대신 'mv'로 이동하세요."
 
 msgid   "chest"
 msgstr  ""

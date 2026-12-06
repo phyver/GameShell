@@ -28,27 +28,27 @@ msgstr  "$MISSION_DIR/treasure-msg/ko.txt"
 
 #, sh-format
 msgid   "The coin '$coin_name...' has a wrong file name..."
-msgstr  "동전 '$coin_name...'의 파일 이름이 올바르지 않습니다..."
+msgstr  "이동한 '$coin_name...' 파일의 이름이 바뀌었습니다."
 
 #, sh-format
 msgid   "The coin '$coin_name...' has been tampered with..."
-msgstr  "동전 '$coin_name...'의 내용이 훼손되었습니다..."
+msgstr  "이동한 '$coin_name...' 파일의 내용이 원본과 다릅니다."
 
 #, sh-format
 msgid   "The coin '$coin_name...' is still in the garden!"
-msgstr  "동전 '$coin_name...'이(가) 아직 정원(Garden)에 남아 있습니다!"
+msgstr  "정원(Garden)에 '$coin_name...' 숨김 파일이 아직 남아 있습니다!"
 
 #, sh-format
 msgid   "There are several '$coin_name...' in the garden!"
-msgstr  "정원에 '$coin_name...' 파일이 여러 개 있습니다!"
+msgstr  "정원(Garden)에 '$coin_name...' 파일이 여러 개 있습니다!"
 
 #, sh-format
 msgid   "There are several '$coin_name...' in your chest!"
-msgstr  "보관함에 '$coin_name...' 파일이 여러 개 들어 있습니다!"
+msgstr  "보관함(Chest)에 '$coin_name...' 파일이 여러 개 있습니다!"
 
 #, sh-format
 msgid   "There is no '$coin_name...' in your chest!"
-msgstr  "보관함에 '$coin_name...' 파일이 없습니다!"
+msgstr  "보관함(Chest)에 '$coin_name...' 숨김 파일이 없습니다!"
 
 msgid   "chest"
 msgstr  ""

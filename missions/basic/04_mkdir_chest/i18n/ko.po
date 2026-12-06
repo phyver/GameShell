@@ -33,16 +33,16 @@ msgid   "The $dir_name directory does not exist!"
 msgstr  "$dir_name 디렉터리가 존재하지 않습니다!"
 
 msgid   "You are back at the initial directory."
-msgstr  "처음 시작 위치로 돌아왔습니다."
+msgstr  "시작 위치로 돌아왔습니다."
 
 msgid   "You built too many chests in your hut!"
-msgstr  "오두막 안에 보관함(Chest)을 너무 많이 만들었습니다!"
+msgstr  "오두막(Hut) 안에 보관함(Chest) 디렉터리를 너무 많이 만들었습니다!"
 
 msgid   "You built too many huts in the forest!"
-msgstr  "숲 안에 오두막(Hut)을 너무 많이 만들었습니다!"
+msgstr  "숲(Forest) 안에 오두막(Hut) 디렉터리를 너무 많이 만들었습니다!"
 
 msgid   "You did not build a chest in your hut!"
-msgstr  "오두막 안에 보관함(Chest)을 아직 만들지 않았습니다!"
+msgstr  "오두막(Hut) 안에 보관함(Chest) 디렉터리를 아직 만들지 않았습니다!"
 
 msgid   "You did not build a hut in the forest!"
-msgstr  "숲 안에 오두막(Hut)을 아직 만들지 않았습니다!"
+msgstr  "숲(Forest) 안에 오두막(Hut) 디렉터리를 아직 만들지 않았습니다!"

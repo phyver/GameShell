@@ -1,20 +1,17 @@
 Mission goal
 ============
 
-Create two empty files named ``adventure.log`` and ``todo.txt``
-inside your chest (``Forest/Hut/Chest``).
+Create two empty files named 'adventure.log' and 'todo.txt' inside your chest (Forest/Hut/Chest).
 
 
 Useful commands
 ===============
 
 touch FILE1 FILE2 ...
-  Create empty files if they do not exist (or update their
-  modification time if they already exist).
+  Create empty files if they do not exist (or update their modification time if they already exist).
 
 
 Remarks
 -------
 
-``mkdir`` creates directories, whereas ``touch`` creates empty
-regular files.
+'mkdir' creates directories, whereas 'touch' creates empty regular files.

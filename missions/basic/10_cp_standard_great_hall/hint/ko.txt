@@ -1,20 +1,17 @@
 힌트 (1/3)
 ==========
 
-먼저 ``cd ~/Castle/Great_hall``로 대연회장에 이동해 ``ls``로
-어떤 파일들이 있는지 확인해 보세요.
+먼저 'cd ~/Castle/Great_hall'로 대연회장에 이동해 'ls'로 어떤 파일들이 있는지 확인해 보세요.
 ---
 힌트 (2/3)
 ==========
 
-``mv``가 아니라 ``cp``를 사용해야 원본이 대연회장에 그대로 남습니다.
-``standard_1``부터 ``standard_4``까지 4개 파일만 ``~/Forest/Hut/Chest``로
-복사하세요.
+'mv'가 아니라 'cp'를 사용해야 원본이 대연회장에 그대로 남습니다. 'standard_1'부터 'standard_4'까지 4개 파일만 '~/Forest/Hut/Chest'로 복사하세요.
 ---
 힌트 (3/3)
 ==========
 
-대연회장에서 아래 명령을 실행한 뒤 ``gsh check``를 입력하세요.
+대연회장(~/Castle/Great_hall)에서 아래 명령을 실행한 뒤 'gsh check'를 입력하세요.
 
   cp standard_1 standard_2 standard_3 standard_4 ~/Forest/Hut/Chest
   gsh check

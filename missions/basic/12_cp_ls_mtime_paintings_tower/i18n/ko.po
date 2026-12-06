@@ -30,19 +30,19 @@ msgid   "Problem with generation of random filename!"
 msgstr  "무작위 파일 이름을 생성하는 중 문제가 발생했습니다!"
 
 msgid   "The painting in your chest is invalid..."
-msgstr  "보관함에 넣은 그림이 가장 오래된 그림이 아니거나 내용이 다릅니다..."
+msgstr  "보관함에 넣은 그림 파일이 가장 오래된 그림이 아니거나 내용이 다릅니다."
 
 msgid   "The painting is not in the tower anymore..."
-msgstr  "원본 그림이 탑 1층에서 사라졌습니다! 'mv' 대신 'cp'로 복사해 주세요."
+msgstr  "원본 그림 파일이 탑 1층에서 사라졌습니다! 'mv' 대신 'cp'로 복사해 주세요."
 
 msgid   "The painting is not in your chest..."
-msgstr  "가장 오래된 그림이 아직 보관함(Chest)에 없습니다..."
+msgstr  "가장 오래된 그림 파일이 아직 보관함(Chest)에 없습니다."
 
 msgid   "There are too many paintings in your chest..."
-msgstr  "보관함에 그림이 너무 많이 들어 있습니다! 가장 오래된 1점만 복사하세요."
+msgstr  "보관함에 그림 파일이 너무 많습니다! 가장 오래된 파일 1개만 복사하세요."
 
 msgid   "There is no painting in your chest..."
-msgstr  "보관함(Chest)에 그림이 없습니다..."
+msgstr  "보관함(Chest)에 그림 파일이 없습니다."
 
 msgid   "painting"
 msgstr  ""

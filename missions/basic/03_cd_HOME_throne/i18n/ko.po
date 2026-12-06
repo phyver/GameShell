@@ -26,14 +26,14 @@ msgid   "$MISSION_DIR/treasure-msg/en.txt"
 msgstr  "$MISSION_DIR/treasure-msg/ko.txt"
 
 msgid   "The previous to last command is too complex."
-msgstr  "마지막에서 두 번째 명령이 너무 복잡합니다. 'cd' 또는 'cd ~'를 사용해 보세요."
+msgstr  "첫 번째 이동 명령이 너무 복잡합니다. 'cd' 또는 'cd ~'만 입력하세요."
 
 msgid   "The previous to last command must take you to the starting point."
-msgstr  "마지막에서 두 번째 명령은 시작 위치로 돌아가는 명령이어야 합니다."
+msgstr  "왕좌의 방으로 이동하기 직전 명령은 시작 위치로 돌아가는 'cd'여야 합니다."
 
 msgid   "You are not in the throne room."
-msgstr  "아직 왕좌의 방(Throne_room)에 있지 않습니다."
+msgstr  "아직 왕좌의 방(Throne_room)에 도착하지 않았습니다."
 
 #, sh-format
 msgid   "You have been teleported to"
-msgstr  "다음 위치로 이동되었습니다:"
+msgstr  "미션 시작 위치로 이동했습니다:"

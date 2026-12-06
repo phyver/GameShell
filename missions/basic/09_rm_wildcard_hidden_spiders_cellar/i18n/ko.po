@@ -24,15 +24,15 @@ msgstr  "$MISSION_DIR/treasure-msg/ko.txt"
 
 #, sh-format
 msgid   "Dummy mission '$DUMMY_MISSION' is required for mission $MISSION_NB ($MISSION_NAME)."
-msgstr  "미션 $MISSION_NB ($MISSION_NAME)을(를) 실행하려면 더미 미션 '$DUMMY_MISSION'이(가) 필요합니다."
+msgstr  "미션 $MISSION_NB ($MISSION_NAME) 실행에 필요한 '$DUMMY_MISSION' 데이터를 찾을 수 없습니다."
 
 #, sh-format
 msgid   "Some bats have been modified!"
-msgstr  "박쥐(bat)가 삭제되었거나 변경되었습니다! 숨어 있는 거미만 제거해야 합니다."
+msgstr  "박쥐(bat) 파일이 삭제되었거나 변경되었습니다! 숨어 있는 거미 파일만 삭제해야 합니다."
 
 #, sh-format
 msgid   "There still are some spiders ($nb_spiders) in the cellar!"
-msgstr  "지하실(Cellar)에 아직 숨어 있는 거미가 남아 있습니다! (남은 수: $nb_spiders)"
+msgstr  "지하실(Cellar)에 아직 숨어 있는 거미 파일이 남아 있습니다! (남은 수: $nb_spiders)"
 
 msgid   "bat"
 msgstr  ""
