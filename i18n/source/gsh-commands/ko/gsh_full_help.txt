@@ -1,0 +1,30 @@
+GameShell 전체 명령어 목록
+===============================
+
+이 명령어 목록은 UNIX 매뉴얼 페이지에서도 확인할 수 있습니다.
+
+  man gsh
+
+
+플레이어 명령어
+---------------
+
+INCLUDE ko/commands_standard.txt
+
+
+관리자 명령어
+-------------
+
+INCLUDE ko/commands_admin.txt
+
+
+추가 명령어
+-----------
+
+INCLUDE ko/commands_misc.txt
+
+
+개발자 명령어
+-------------
+
+INCLUDE ko/commands_dev.txt

@@ -1,0 +1,4 @@
+Commands specific to GameShell
+==============================
+
+INCLUDE ko/commands_standard.txt

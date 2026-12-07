@@ -1,0 +1,37 @@
+**gsh assert condition** [__MSG__]::
+	조건이 참인지 확인합니다. +
+	참이 아니라면 오류 메시지를 출력합니다.
+
+**gsh assert check true/false** [__MSG__]::
+	현재 미션의 목표가 달성되었는지 확인합니다. +
+	결과가 예상한 값과 일치하지 않으면 오류 메시지를 출력합니다.
+
+**gsh env**::
+	내부 환경 변수를 보여줍니다.
+
+**gsh hardreset**::
+	셸을 재시작하여 현재 미션을 초기화합니다.
+
+**gsh HELP**::
+	GameShell의 모든 명령어와 고급 사용법을 보여줍니다.
+
+**gsh log** [**-v**]::
+	gsh 명령어 로그 파일을 보여줍니다.
+
+**gsh pcm**::
+	현재 미션 번호를 출력합니다.
+
+**gsh protect** 및 **gsh unprotect**::
+	GameShell 디렉터리의 보호를 설정하거나 해제합니다.
+
+**gsh resetstatic**::
+	월드의 모든 정적 요소를 다시 생성합니다.
+
+**gsh save** __FILENAME__::
+	현재 게임을 파일로 저장합니다.
+
+**gsh systemconfig**::
+	시스템 설정을 보여줍니다.
+
+**gsh test**::
+	현재 미션의 테스트 스크립트가 있다면 실행합니다.
