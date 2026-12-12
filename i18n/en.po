@@ -1,4 +1,8 @@
 # AUTOMATICALLY GENERATED -- DO NOT EDIT
+msgid   ""
+msgstr  "Content-Type: text/plain; charset=ASCII\n"
+        "Content-Transfer-Encoding: 8bit\n"
+
 #, sh-format
 msgid   "$GSH_ROOT/i18n/gsh-full-help/en.txt"
 msgstr  "$GSH_ROOT/i18n/gsh-full-help/en.txt"
@@ -338,3 +342,67 @@ msgstr  "use 'gsh help' to get a list of available commands"
 
 msgid   "y"
 msgstr  "y"
+
+#, sh-format
+msgid   "$MISSION_DIR/hint/en.txt"
+msgstr  "$MISSION_DIR/hint/en.txt"
+
+#, sh-format
+msgid   "No hint is available for mission $MISSION_NB."
+msgstr  "No hint is available for mission $MISSION_NB."
+
+msgid   "Usage: gsh hint [N|all]"
+msgstr  "Usage: gsh hint [N|all]"
+
+#, sh-format
+msgid   "Error: hint number must be between 1 and $total."
+msgstr  "Error: hint number must be between 1 and $total."
+
+#, sh-format
+msgid   "Hint $step/$total: run 'gsh hint' again for the next hint."
+msgstr  "Hint $step/$total: run 'gsh hint' again for the next hint."
+
+#, sh-format
+msgid   "Hint $step/$total: all hints shown (use 'gsh hint 1' or 'gsh hint all' to review)."
+msgstr  "Hint $step/$total: all hints shown (use 'gsh hint 1' or 'gsh hint all' to review)."
+
+#, sh-format
+msgid   "progress was saved in $SAVEFILE"
+msgstr  "progress was saved in $SAVEFILE"
+
+msgid   "ADVENTURER STATUS"
+msgstr  "ADVENTURER STATUS"
+
+msgid   "GAME PROGRESS"
+msgstr  "GAME PROGRESS"
+
+#, awk-format
+msgid   "  %d / %d MISSIONS COMPLETED\n"
+msgstr  "  %d / %d MISSIONS COMPLETED\n"
+
+msgid   "MISSION RECORD"
+msgstr  "MISSION RECORD"
+
+msgid   "CLEARED"
+msgstr  "CLEARED"
+
+msgid   "SKIPPED"
+msgstr  "SKIPPED"
+
+msgid   "REMAINING"
+msgstr  "REMAINING"
+
+msgid   "PLAY TIME"
+msgstr  "PLAY TIME"
+
+msgid   "SESSIONS"
+msgstr  "SESSIONS"
+
+msgid   "TOTAL TIME"
+msgstr  "TOTAL TIME"
+
+msgid   "KEEP GOING, ADVENTURER!"
+msgstr  "KEEP GOING, ADVENTURER!"
+
+msgid   "OTHER RECORDS"
+msgstr  "OTHER RECORDS"

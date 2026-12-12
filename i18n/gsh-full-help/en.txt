@@ -31,6 +31,9 @@ gsh help
 gsh reset
   reset the current mission
 
+gsh stat
+  display game progress and play statistics
+
 
 Admin commands
 --------------
@@ -53,9 +56,6 @@ Additional commands
 
 gsh index
   show list of missions, with their status
-
-gsh stat
-  display simple statistics about completed missions
 
 gsh version
   show GameShell's version

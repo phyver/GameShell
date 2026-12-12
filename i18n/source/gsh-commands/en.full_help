@@ -21,11 +21,18 @@ gsh goal [N]
   show the current mission's goal
   if N is given, show the goal for mission N
 
+gsh hint [N|all]
+  show a hint for the current mission
+  if N or all is given, show hint N or all hints
+
 gsh help
   short help message
 
 gsh reset
   reset the current mission
+
+gsh stat
+  display game progress and play statistics
 
 
 Admin commands
@@ -49,9 +56,6 @@ Additional commands
 
 gsh index
   show list of missions, with their status
-
-gsh stat
-  display simple statistics about completed missions
 
 gsh version
   show GameShell's version

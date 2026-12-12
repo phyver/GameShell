@@ -322,3 +322,67 @@ msgstr  ""
 
 msgid   "y"
 msgstr  ""
+
+#, sh-format
+msgid   "$MISSION_DIR/hint/en.txt"
+msgstr  ""
+
+#, sh-format
+msgid   "No hint is available for mission $MISSION_NB."
+msgstr  ""
+
+msgid   "Usage: gsh hint [N|all]"
+msgstr  ""
+
+#, sh-format
+msgid   "Error: hint number must be between 1 and $total."
+msgstr  ""
+
+#, sh-format
+msgid   "Hint $step/$total: run 'gsh hint' again for the next hint."
+msgstr  ""
+
+#, sh-format
+msgid   "Hint $step/$total: all hints shown (use 'gsh hint 1' or 'gsh hint all' to review)."
+msgstr  ""
+
+#, sh-format
+msgid   "progress was saved in $SAVEFILE"
+msgstr  ""
+
+msgid   "ADVENTURER STATUS"
+msgstr  ""
+
+msgid   "GAME PROGRESS"
+msgstr  ""
+
+#, awk-format
+msgid   "  %d / %d MISSIONS COMPLETED\n"
+msgstr  ""
+
+msgid   "MISSION RECORD"
+msgstr  ""
+
+msgid   "CLEARED"
+msgstr  ""
+
+msgid   "SKIPPED"
+msgstr  ""
+
+msgid   "REMAINING"
+msgstr  ""
+
+msgid   "PLAY TIME"
+msgstr  ""
+
+msgid   "SESSIONS"
+msgstr  ""
+
+msgid   "TOTAL TIME"
+msgstr  ""
+
+msgid   "KEEP GOING, ADVENTURER!"
+msgstr  ""
+
+msgid   "OTHER RECORDS"
+msgstr  ""

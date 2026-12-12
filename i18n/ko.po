@@ -1,3 +1,15 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: GameShell\n"
+"MIME-Version: 1.0\n"
+"Language-Team: Korean\n"
+"Last-Translator: GameShell Korean Contributors\n"
+"PO-Revision-Date: 2026-12-09 00:00+0900\n"
+"Language: ko\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
 #, sh-format
 msgid   "$GSH_ROOT/i18n/gsh-full-help/en.txt"
 msgstr  "$GSH_ROOT/i18n/gsh-full-help/ko.txt"
@@ -282,7 +294,7 @@ msgid   "completed"
 msgstr  ""
 
 msgid   "days"
-msgstr  ""
+msgstr  "일"
 
 msgid   "failed"
 msgstr  ""
@@ -322,3 +334,67 @@ msgstr  ""
 
 msgid   "y"
 msgstr  ""
+
+#, sh-format
+msgid   "$MISSION_DIR/hint/en.txt"
+msgstr  ""
+
+#, sh-format
+msgid   "No hint is available for mission $MISSION_NB."
+msgstr  ""
+
+msgid   "Usage: gsh hint [N|all]"
+msgstr  ""
+
+#, sh-format
+msgid   "Error: hint number must be between 1 and $total."
+msgstr  ""
+
+#, sh-format
+msgid   "Hint $step/$total: run 'gsh hint' again for the next hint."
+msgstr  ""
+
+#, sh-format
+msgid   "Hint $step/$total: all hints shown (use 'gsh hint 1' or 'gsh hint all' to review)."
+msgstr  ""
+
+#, sh-format
+msgid   "progress was saved in $SAVEFILE"
+msgstr  ""
+
+msgid   "ADVENTURER STATUS"
+msgstr  "모험가 상태"
+
+msgid   "GAME PROGRESS"
+msgstr  "게임 진행도"
+
+#, awk-format
+msgid   "  %d / %d MISSIONS COMPLETED\n"
+msgstr  "  미션 완료: %d / %d\n"
+
+msgid   "MISSION RECORD"
+msgstr  "미션 기록"
+
+msgid   "CLEARED"
+msgstr  "완료"
+
+msgid   "SKIPPED"
+msgstr  "건너뜀"
+
+msgid   "REMAINING"
+msgstr  "남은 미션"
+
+msgid   "PLAY TIME"
+msgstr  "플레이 시간"
+
+msgid   "SESSIONS"
+msgstr  "플레이 횟수"
+
+msgid   "TOTAL TIME"
+msgstr  "총 플레이 시간"
+
+msgid   "KEEP GOING, ADVENTURER!"
+msgstr  "계속 나아가세요, 모험가님!"
+
+msgid   "OTHER RECORDS"
+msgstr  "기타 기록"

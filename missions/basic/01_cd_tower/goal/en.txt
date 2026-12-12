@@ -19,6 +19,9 @@ ls
   Show a list of locations that are currently accessible.
   Remark: ``ls`` is an abbreviation of "list".
 
+gsh hint
+  Display step-by-step hints if you get stuck.
+
 gsh check
   Check if the mission objective has been achieved.
 

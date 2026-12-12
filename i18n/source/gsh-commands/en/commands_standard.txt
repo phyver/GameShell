@@ -10,8 +10,15 @@
 	show the current mission's goal +
 	if __N__ is given, show the goal for mission __N__
 
+**gsh hint** [__N__|__all__]::
+	show a hint for the current mission +
+	if __N__ or __all__ is given, show hint __N__ or all hints
+
 **gsh help**::
 	short help message
 
 **gsh reset**::
 	reset the current mission
+
+**gsh stat**::
+	display game progress and play statistics

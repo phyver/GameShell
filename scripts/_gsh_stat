@@ -6,5 +6,7 @@ GSH_ROOT=$(cd "$(dirname "$0")/.." && pwd -P)
 PATH=$PATH:$GSH_ROOT/scripts
 
 awk -v UID="$(cat "$GSH_ROOT/.config/uid")" \
+    -v INDEX_FILE="$GSH_ROOT/.config/index.idx" \
+    -v COLOR="$GSH_COLOR" \
     -f "$GSH_ROOT/scripts/_gsh_stat.awk" \
     "$GSH_ROOT/.config/missions.log"
