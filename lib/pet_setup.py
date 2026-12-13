@@ -234,6 +234,19 @@ def draw_two_lines(line1, line2, use_ansi, drawn_once=False, header=None):
         sys.stdout.flush()
 
 
+def pick_error_line(output):
+    """Return the most informative line of installer output.
+
+    install.sh prints multi-line errors ("ERROR: ...", then hint lines), so
+    the last line alone is often just a hint; prefer the ERROR line.
+    """
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    for line in reversed(lines):
+        if "ERROR" in line or "error:" in line.lower():
+            return line
+    return lines[-1] if lines else ""
+
+
 def install_ollama_binary(real_home, use_ansi):
     if not (sys.platform.startswith("linux") or sys.platform == "darwin"):
         print("[안내] 현재 OS에서는 공식 사이트(https://ollama.com)에서 Ollama를 설치해 주세요.")
@@ -255,15 +268,23 @@ def install_ollama_binary(real_home, use_ansi):
         except OSError:
             return False
 
-    if not shutil.which("curl"):
+    # The official installer needs curl to download and zstd to extract the
+    # .tar.zst release archive; install whatever is missing up front.
+    missing = [tool for tool in ("curl", "zstd") if not shutil.which(tool)]
+    if missing:
         apt = shutil.which("apt-get")
         if apt:
-            print("[안내] 다운로드 도구(curl)를 먼저 설치합니다...")
+            print(f"[안내] 설치에 필요한 도구({', '.join(missing)})를 먼저 설치합니다...")
             prefix = [] if is_root else [sudo_bin]
+            packages = list(missing)
+            if "curl" in missing:
+                packages.append("ca-certificates")
             subprocess.run(prefix + ["apt-get", "update", "-qq"], check=False)
-            subprocess.run(prefix + ["apt-get", "install", "-y", "-qq", "curl", "ca-certificates"], check=False)
-        if not shutil.which("curl"):
-            print("[안내] curl 설치가 필요합니다. 'sudo apt install curl' 후 'gsh pet setup'을 실행해 주세요.")
+            subprocess.run(prefix + ["apt-get", "install", "-y", "-qq"] + packages, check=False)
+        still_missing = [tool for tool in missing if not shutil.which(tool)]
+        if still_missing:
+            names = " ".join(still_missing)
+            print(f"[안내] {names} 설치가 필요합니다. 'sudo apt install {names}' 후 'gsh pet setup'을 실행해 주세요.")
             return False
 
     env = os.environ.copy()
@@ -301,9 +322,7 @@ def install_ollama_binary(real_home, use_ansi):
             out_bytes, _ = proc.communicate()
             result["rc"] = proc.returncode
             if proc.returncode != 0 and out_bytes:
-                lines = out_bytes.decode("utf-8", errors="replace").splitlines()
-                if lines:
-                    result["err"] = lines[-1]
+                result["err"] = pick_error_line(out_bytes.decode("utf-8", errors="replace"))
         except OSError as exc:
             result["rc"] = 1
             result["err"] = str(exc)
