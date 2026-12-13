@@ -14,6 +14,10 @@
 	show a hint for the current mission +
 	if __N__ or __all__ is given, show hint __N__ or all hints
 
+**gsh pet** [__help__|__status__|__setup__|__quiet__|__talk__|__QUESTION__]::
+	open the pet lounge, show pet help/status, set up Ollama, or ask a question +
+	inside lounge: /pat, /hint [N|all], /name <NAME>, /clear, /help, q (quit)
+
 **gsh help**::
 	short help message
 

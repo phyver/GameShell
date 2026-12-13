@@ -17,6 +17,9 @@ gsh hint [N|all]
   show a hint for the current mission
   if N or all is given, show hint N or all hints
 
+gsh pet [help|status|setup|quiet|talk|QUESTION]
+  open the pet lounge, show pet help/status, set up Ollama, or ask a question
+
 gsh help
   short help message
 
