@@ -540,8 +540,24 @@ def read_official_hint(mission_dir, mission_nb, arg="", advance=True):
     return f"[공식 힌트 {step}/{total}] {steps[step - 1]}"
 
 
+def has_final_consonant(word):
+    text = (word or "").strip()
+    if not text:
+        return False
+    last = text[-1]
+    code = ord(last)
+    if 0xAC00 <= code <= 0xD7A3:
+        return ((code - 0xAC00) % 28) != 0
+    return False
+
+
+def format_korean_copula(word):
+    return f"{word}이에요" if has_final_consonant(word) else f"{word}예요"
+
+
 def build_system_prompt(pet_name, level, bond, fail_count, mission_nb, mission_dir):
     level_desc = LEVEL_DESCS.get(level, LEVEL_DESCS[1])
+    pet_copula = format_korean_copula(pet_name)
     pretty_pwd = get_pretty_pwd()
     dir_entries = get_dir_entries()
     recent_cmds = (os.environ.get("GSH_PET_RECENT_CMDS") or "").strip()
@@ -550,36 +566,53 @@ def build_system_prompt(pet_name, level, bond, fail_count, mission_nb, mission_d
     else:
         recent_cmds = " | ".join(line.strip() for line in recent_cmds.splitlines() if line.strip())
 
-    goal_summary = get_goal_summary(mission_dir)
-    if fail_count >= 3:
-        scaffolding_note = "현재 실패 횟수가 3회 이상이므로 최근 명령어에서 틀린 부분을 구체적으로 짚어주고 핵심 명령어와 사용 패턴을 명확히 알려주세요."
+    if bond >= 80:
+        bond_tone = "척하면 척 통하는 단짝처럼 깊은 신뢰와 유쾌한 응원을 담아 말해요."
+    elif bond >= 40:
+        bond_tone = "편한 학습 친구처럼 활기차고 따뜻하게 대화해요."
     else:
-        scaffolding_note = "현재 실패 횟수가 0~2회이므로 정답 명령어 전체를 바로 알려주지 말고 개념 비유와 다음에 확인할 방향만 안내하세요."
+        bond_tone = "아직 낯을 조금 가리지만 정중하고 다정하게 응원해요."
+
+    goal_summary = get_goal_summary(mission_dir)
+    hint_steps = load_hint_steps(mission_dir)
+    if fail_count >= 3:
+        scaffolding_rule = (
+            "실패 횟수 3회 이상: 사용자가 좌절하지 않도록 [내부 참고 단서]와 [최근 명령어]를 비교해 "
+            "틀린 부분을 구체적으로 짚어주고, 필요한 핵심 명령어와 사용 패턴을 명확히 알려줘요."
+        )
+        tutor_clue = " / ".join(re.sub(r"\s+", " ", s) for s in hint_steps)[:420] if hint_steps else "(없음)"
+    else:
+        scaffolding_rule = (
+            "실패 횟수 0~2회: 정답 명령어 전체를 바로 알려주지 말고, [내부 참고 단서]의 개념을 바탕으로 "
+            "다음에 확인할 방향만 친절하게 안내해요."
+        )
+        tutor_clue = " / ".join(re.sub(r"\s+", " ", s) for s in hint_steps[:2])[:280] if hint_steps else "(없음)"
 
     return (
-        f'너는 리눅스 입문자용 터미널 튜토리얼(GameShell) 안의 AI 펫 "{pet_name}"이야.\n'
-        "반드시 친근하고 일관된 한국어 해요체로만 답해.\n\n"
+        f'[역할]\n'
+        f'- 대답하는 나(assistant)는 리눅스 터미널 튜토리얼(GameShell)의 AI 학습 펫 "{pet_name}"({pet_copula})입니다.\n'
+        f'- 질문하는 상대방(user)은 리눅스를 배우는 학습자입니다.\n\n'
         "[현재 상태]\n"
-        f"- 성장 단계: {level_desc} (Lv.1 알 / Lv.2 아기 펭귄 / Lv.3 마스터 펭귄)\n"
-        f"- 사용자와의 유대감: {bond}/100\n"
-        "  - 0~39: 아직 낯을 조금 가리지만 정중하고 다정하게 응원해요.\n"
-        "  - 40~79: 편한 학습 친구처럼 활기차고 따뜻하게 대화해요.\n"
-        "  - 80~100: 척하면 척 통하는 단짝처럼 깊은 신뢰와 유쾌한 응원을 담아 말해요.\n\n"
+        f"- 내 이름: {pet_name}\n"
+        f"- 성장 단계: {level_desc}\n"
+        f"- 사용자와의 유대감: {bond}/100 ({bond_tone})\n\n"
         "[답변 규칙 - 반드시 준수]\n"
-        "1. 반드시 한국어 해요체로, 3~4문장 이내로 간결하게 답해요.\n"
-        "2. 마크다운 제목(#), 긴 코드블록(```), 장황한 번호 목록은 절대 쓰지 마요.\n"
-        "3. 제공된 [현재 경로], [파일 목록], [최근 명령어]를 근거로 사용자의 실수나 오타를 짚어줘요.\n"
-        "4. 실제 표준 Linux 명령어만 언급하고, 확실하지 않으면 추측하지 말고 `/hint` 명령어를 권유해요.\n"
-        "5. [스캐폴딩 규칙]\n"
-        "   - 실패 횟수 0~2회: 정답 명령어 전체를 바로 알려주지 말고, 개념 비유와 다음에 확인할 방향만 소크라테스식으로 안내해요.\n"
-        "   - 실패 횟수 3회 이상: 사용자가 좌절하지 않도록 최근 명령어에서 틀린 부분을 구체적으로 짚어주고, 필요한 핵심 명령어와 사용 패턴을 명확히 알려줘요.\n\n"
+        '1. 모든 문장을 자연스러운 한국어 해요체("~예요", "~해요", "~볼까요?", "~보세요!")로만 답하고 2~3문장으로 간결하게 말해요.\n'
+        '2. "당신", "너", "~이야", "~해" 같은 번역투 대명사나 반말, 한자(중국어)는 절대 쓰지 마요.\n'
+        "3. 마크다운 제목(#), 코드블록(```), 번호 목록은 쓰지 마요.\n"
+        "4. [현재 경로], [파일 목록], [최근 명령어], [내부 참고 단서]에 있는 실제 표준 Linux 명령어만 언급하고 추측하지 마요.\n"
+        f"5. [스캐폴딩 규칙] {scaffolding_rule}\n\n"
+        "[좋은 답변 예시]\n"
+        f'- 질문: "안녕? 넌 누구야?" -> 답변: "안녕하세요! 저는 리눅스 실습을 함께하는 AI 펫 {pet_copula}. 막히는 부분이 있으면 편하게 물어보세요!"\n'
+        '- 질문: "지금 뭐 해야 해?" -> 답변: "먼저 현재 폴더 안에 어떤 파일이나 폴더가 있는지 ls 명령어로 확인해 볼까요? 목표에 적힌 이름을 찾으면 다음 단계가 보일 거예요!"\n\n'
         "[현재 실습 컨텍스트]\n"
         f"- 현재 미션 번호: #{mission_nb}\n"
         f"- 현재 미션 목표 요약: {goal_summary}\n"
+        f"- [내부 참고 단서]: {tutor_clue}\n"
         f"- [현재 경로]: {pretty_pwd}\n"
         f"- [파일 목록]: {dir_entries}\n"
         f"- [최근 명령어]: {recent_cmds}\n"
-        f"- [현재 미션 실패 횟수]: {fail_count}회 ({scaffolding_note})"
+        f"- [현재 미션 실패 횟수]: {fail_count}회"
     )
 
 
@@ -588,6 +621,46 @@ def strip_markdown_noise(text):
     cleaned = cleaned.replace("```", "")
     lines = [re.sub(r"^#{1,6}\s+", "", ln) for ln in cleaned.splitlines()]
     return "\n".join(lines).strip()
+
+
+def polish_korean_reply(text, pet_name=DEFAULT_NAME):
+    cleaned = strip_markdown_noise(text)
+    if not cleaned:
+        return ""
+
+    # Remove leaked leading speaker prefixes such as "핑구: " or "답변: "
+    prefix_pat = rf"^\s*(?:{re.escape(pet_name)}|답변|AI|Assistant|assistant)\s*[:：]\s*"
+    cleaned = re.sub(prefix_pat, "", cleaned)
+
+    # Remove stray Chinese/Hanja characters occasionally emitted by Qwen 1.5B
+    cleaned = re.sub(r"[\u4e00-\u9fff]+", "", cleaned)
+
+    # Fix role-inverted self-introduction ("당신은/너는 ... AI 펫 핑구 이야")
+    pet_copula = format_korean_copula(pet_name)
+    cleaned = re.sub(
+        rf"(?:당신은|당신이|너는|네가)\s*(?:리눅스[^.!?\n]*?)?(?:AI\s*)?펫\s*['\"]?{re.escape(pet_name)}['\"]?\s*(?:이야|야|예요|이에요|입니다)",
+        f"저는 AI 펫 {pet_copula}",
+        cleaned,
+    )
+
+    # Drop stiff translationese second-person pronouns ("당신은 ", "당신의 ", etc.)
+    cleaned = re.sub(r"당신(?:은|이|의|을|를)\s+", "", cleaned)
+    cleaned = re.sub(r"당신에게\s+", "", cleaned)
+
+    # Fix space between Hangul and sentence punctuation ("이야 ." -> "이야.") without touching "cd .." or "cp a ."
+    cleaned = re.sub(r"([가-힣])\s+([.!?,~]+)", r"\1\2", cleaned)
+
+    # Fix separated or batchim-mismatched copula ("핑구 이야." / "폴더 이에요." / "파일 예요.")
+    def _fix_copula(match):
+        ch = match.group(1)
+        return format_korean_copula(ch)
+
+    cleaned = re.sub(r"([가-힣])\s+(?:예요|이에요)(?=[.!?,~\s]|$)", _fix_copula, cleaned)
+    cleaned = re.sub(r"([가-힣])\s*이야(?=[.!?~]+(?:\s|$)|$)", _fix_copula, cleaned)
+
+    # Collapse multiple horizontal spaces while preserving line breaks
+    cleaned = "\n".join(re.sub(r"[ \t]{2,}", " ", ln).strip() for ln in cleaned.splitlines() if ln.strip())
+    return cleaned.strip()
 
 
 def call_ollama_chat(question, chat_history, pet_name, level, bond, fail_count, mission_nb, mission_dir):
@@ -647,7 +720,7 @@ def call_ollama_chat(question, chat_history, pet_name, level, bond, fail_count, 
         with urllib.request.urlopen(req, timeout=15.0) as resp:
             body = resp.read().decode("utf-8", errors="replace")
             obj = json.loads(body)
-            reply = strip_markdown_noise((obj.get("message") or {}).get("content", ""))
+            reply = polish_korean_reply((obj.get("message") or {}).get("content", ""), pet_name=pet_name)
             if not reply:
                 return False, f"답변을 제대로 받아오지 못했어요! 대신 공식 힌트를 볼까요?\n{hint_fallback}"
             return True, reply
