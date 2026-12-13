@@ -19,6 +19,9 @@
 # shellcheck source=lib/mission_source.sh
 . "$GSH_LIB/mission_source.sh"
 
+# shellcheck source=lib/pet.sh
+[ -f "$GSH_LIB/pet.sh" ] && . "$GSH_LIB/pet.sh"
+
 trap '_gsh_exit EXIT $?' EXIT
 trap '_gsh_exit TERM 15' TERM
 trap '_gsh_exit HUP --force 2' HUP
@@ -434,6 +437,7 @@ You should use the command
     __gsh_clean "$MISSION_NB"
 
     __log_action "$MISSION_NB" "CHECK_OK"
+    command -v _gsh_pet_react >/dev/null 2>&1 && _gsh_pet_react ok "$MISSION_NB"
     
 
     if [ -n "$GSH_AUTOSAVE" ] && [ "$GSH_AUTOSAVE" != "0" ]
@@ -451,6 +455,7 @@ You should use the command
    export GSH_LAST_ACTION='check_false'
     __gsh_clean "$MISSION_NB"
     __log_action "$MISSION_NB" "CHECK_OOPS"
+    command -v _gsh_pet_react >/dev/null 2>&1 && _gsh_pet_react fail "$MISSION_NB"
     
 
     if [ -n "$GSH_AUTOSAVE" ] && [ "$GSH_AUTOSAVE" != "0" ]
@@ -657,7 +662,7 @@ gsh() {
   if [ -z "$cmd" ]
   then
         echo "$(eval_gettext "Error: no gsh command given.")" >&2
-        echo "$(eval_gettext "Use one of the following commands:")  check, goal, hint, help, reset" >&2
+        echo "$(eval_gettext "Use one of the following commands:")  check, goal, hint, pet, help, reset" >&2
         export TEXTDOMAIN=$_TEXTDOMAIN
         unset _TEXTDOMAIN
         return 1
@@ -735,6 +740,11 @@ gsh() {
       _gsh_HELP
       ;;
 
+    "pet")
+      _gsh_pet "$@"
+      ret=$?
+      ;;
+
     *)
       if command -v "_gsh_$cmd" >/dev/null
       then
@@ -752,7 +762,7 @@ gsh() {
         ret=$?
       else
         echo "$(eval_gettext "Error: unknown gsh command '\$cmd'.")" >&2
-        echo "$(eval_gettext "Use one of the following commands:")  check, goal, hint, help, reset" >&2
+        echo "$(eval_gettext "Use one of the following commands:")  check, goal, hint, pet, help, reset" >&2
         export TEXTDOMAIN=$_TEXTDOMAIN
         unset _TEXTDOMAIN
         return 1

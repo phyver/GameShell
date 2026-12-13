@@ -14,6 +14,9 @@
 	show a hint for the current mission +
 	if __N__ or __all__ is given, show hint __N__ or all hints
 
+**gsh pet** [__status__|__quiet__|__talk__|__QUESTION__]::
+	open the interactive pet lounge, check status, or ask a quick question
+
 **gsh help**::
 	short help message
 
