@@ -24,8 +24,9 @@ gsh hint [N|all]
   현재 미션의 힌트를 보여줍니다.
   N 또는 all을 지정하면 해당 미션의 힌트 또는 모든 힌트를 보여줍니다.
 
-gsh pet [status|quiet|talk|질문]
-  전용 펫 창을 열거나 상태 확인·빠른 질문을 보냅니다.
+gsh pet [help|status|setup|quiet|talk|질문]
+  전용 펫 창을 열거나 명령어 모음(help)·상태(status)·Ollama 설치(setup)를 실행합니다.
+  전용 창 내부: /pat(쓰다듬기), /hint(힌트), /name <이름>, /clear, /help, q(나가기)
 
 gsh help
   간단한 명령어 도움말을 보여줍니다.

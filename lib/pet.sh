@@ -58,6 +58,16 @@ _gsh_pet_shell_fallback() {
       printf '[%s] 다시 미션 검사 결과를 함께 응원할게요!\n' "$pet_name"
       return 0
       ;;
+    help | -h | --help)
+      printf '[%s 명령어 모음]\n' "$pet_name"
+      printf '  gsh pet                  전용 대화형 펫 창 열기\n'
+      printf '  gsh pet <질문...>        창을 열지 않고 바로 질문하기\n'
+      printf '  gsh pet status           펫 성장도·이름·유대감 상태 확인\n'
+      printf '  gsh pet quiet / talk     미션 검사 후 한 줄 응원 끄기 / 켜기\n'
+      printf '  gsh pet setup            Ollama 엔진·AI 모델 설치/확인\n'
+      printf '  gsh pet help             펫 명령어 모음 보기\n'
+      return 0
+      ;;
   esac
 
   filled=$((pet_bond / 20))
@@ -119,6 +129,7 @@ _gsh_pet() {
     if command -v python3 >/dev/null 2>&1 && [ -f "$GSH_LIB/pet_ui.py" ]
     then
       GSH_VAR="$GSH_VAR" \
+      REAL_HOME="${REAL_HOME:-$HOME}" \
       MISSION_NB="$MISSION_NB" \
       MISSION_DIR="$MISSION_DIR" \
       GSH_PET_RECENT_CMDS="$_pet_recent" \

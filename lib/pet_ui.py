@@ -714,7 +714,7 @@ def render_box(
         chat_rows.append(frame_line(line_text, no_color=no_color))
 
     # Row 22: command help bar
-    cmd_bar = "명령: 질문 입력 | /pat 쓰다듬기 | /hint 힌트 | /name 이름 | q 나가기"
+    cmd_bar = "질문 입력 | /pat 쓰다듬기 | /hint 힌트 | /name 이름 | /help | q 종료"
     row22 = frame_line(cmd_bar, no_color=no_color)
 
     lines = [
@@ -748,6 +748,32 @@ def print_status_card(var_dir, mission_nb, no_color):
     for ln in art:
         print(ln)
     print(f"현재 경로: {get_pretty_pwd()} | 리액션 상태: {quiet_str}")
+
+
+def print_pet_help(pet_name, no_color):
+    title = color_wrap(f"[{pet_name} 명령어 모음]", "36", no_color)
+    print(title)
+    print("========================================")
+    print("1) 터미널 명령어 (창 밖에서 실행)")
+    print("  gsh pet                  전용 대화형 펫 창 열기")
+    print("  gsh pet <질문...>        창을 열지 않고 바로 질문하기 (유대감 +5)")
+    print("  gsh pet status           펫 성장도·이름·유대감 상태 확인")
+    print("  gsh pet quiet / talk     미션 검사 후 한 줄 응원 끄기 / 켜기")
+    print("  gsh pet setup            Ollama 엔진·AI 모델 설치/확인 마법사")
+    print("  gsh pet help             펫 명령어 모음 보기")
+    print()
+    print("2) 전용 펫 창 내부 명령어 (오프라인에서도 100% 동작)")
+    print("  <질문 입력>              현재 경로·최근 명령어 기반 AI 대화 (유대감 +5)")
+    print("  /pat                     펫 쓰다듬기 (미션당 최대 3회 유대감 +3)")
+    print("  /hint [번호|all]         현재 미션 공식 힌트 보기")
+    print("  /name <새이름>           펫 이름 변경 (1~12자)")
+    print("  /clear                   대화 기록 초기화")
+    print("  /help                    창 내부 명령어 모음 보기")
+    print("  q 또는 exit (Ctrl+D/C)   전용 창 닫고 원래 실습 화면 복원")
+    print()
+    print("3) 성장도 × 유대감 규칙")
+    print("  성장도: 미션 클리어 수로 진화 (0~2: Lv.1 알 / 3~5: Lv.2 아기 펭귄 / 6+: Lv.3 마스터 펭귄)")
+    print("  유대감: 0~100 (질문 +5, /pat +3[미션당 3회], 미션 성공 +10)")
 
 
 def run_interactive_lounge(var_dir, mission_nb, mission_dir, is_tty, no_color, use_alt_screen):
@@ -838,10 +864,21 @@ def run_interactive_lounge(var_dir, mission_nb, mission_dir, is_tty, no_color, u
                 dialogue_entries = [("pet", "대화 기록을 깨끗이 비웠어요. 새로 질문해 주세요!")]
                 continue
 
+            if lower_cmd in ("/help", "/?", "?"):
+                dialogue_entries.append(("user", user_input))
+                dialogue_entries.append(
+                    (
+                        "pet",
+                        "[창 내부] /pat(쓰다듬기 +3) | /hint [번호|all] | /name <이름> | /clear | q(종료)  "
+                        "[창 밖] gsh pet status | quiet | talk | setup | help",
+                    )
+                )
+                continue
+
             if user_input.startswith("/"):
                 dialogue_entries.append(("user", user_input))
                 dialogue_entries.append(
-                    ("pet", "사용 가능한 명령어: /pat, /hint [번호|all], /name <이름>, /clear, q(나가기)")
+                    ("pet", "사용 가능한 명령어: /pat, /hint [번호|all], /name <이름>, /clear, /help, q(나가기)")
                 )
                 continue
 
@@ -929,6 +966,18 @@ def main(argv=None):
     if args == ["status"]:
         print_status_card(var_dir, mission_nb, no_color=no_color)
         return 0
+
+    if args in (["help"], ["-h"], ["--help"]):
+        pet_name = load_pet_name(var_dir)
+        print_pet_help(pet_name, no_color=no_color)
+        return 0
+
+    if args == ["setup"]:
+        lib_dir = os.path.dirname(os.path.abspath(__file__))
+        if lib_dir not in sys.path:
+            sys.path.insert(0, lib_dir)
+        import pet_setup
+        return pet_setup.main(["--interactive"])
 
     if args == ["quiet"]:
         set_quiet_mode(var_dir, True)
