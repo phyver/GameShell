@@ -29,6 +29,18 @@ _gsh_goal() {
     parchment "$FILE" | pager
   else
     FILE="$(TEXTDOMAIN="$(textdomainname "$MISSION_DIR")" eval_gettext '$MISSION_DIR/goal/en.txt')"
+
+    case "${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-$LANG}}}" in
+      ko*)
+        [ -f "$MISSION_DIR/goal/ko.txt" ] && FILE="$MISSION_DIR/goal/ko.txt"
+        ;;
+    esac
+
+    if [ ! -f "$FILE" ] && [ -f "$MISSION_DIR/goal/ko.txt" ]
+    then
+      FILE="$MISSION_DIR/goal/ko.txt"
+    fi
+
     parchment "$FILE" | pager
   fi
   if [ -n "$SKIP_FILE" ]
