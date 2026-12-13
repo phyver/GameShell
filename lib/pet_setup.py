@@ -4,10 +4,14 @@
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
+sys.dont_write_bytecode = True
+import tempfile
 import threading
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -19,18 +23,18 @@ DEFAULT_NAME = "핑구"
 TIP_ROTATE_SECONDS = 5.0
 
 BEGINNER_TIPS = [
-    "탭(Tab) 키를 누르면 긴 파일이나 폴더 이름을 자동으로 완성해 줘요!",
-    "위쪽 화살표(↑) 키를 누르면 방금 입력했던 명령어를 다시 불러올 수 있어요.",
-    "언제든 'gsh goal'로 현재 미션 목표를, 'gsh hint'로 단계별 힌트를 볼 수 있어요.",
-    "'pwd'는 내가 지금 어느 폴더에 있는지 현재 경로를 알려주는 명령어예요.",
-    "'ls -a'를 입력하면 점(.)으로 시작하는 숨겨진 파일까지 모두 볼 수 있어요.",
-    "'cd ..'은 한 단계 위(부모) 폴더로 이동하고, 'cd'만 치면 시작 위치로 돌아가요.",
-    "미션 중 헷갈릴 땐 'gsh pet'을 열어서 편하게 물어보거나 /pat으로 쓰다듬어 주세요!",
-    "리눅스 명령어 뒤에 '--help'나 'man 명령어'를 붙이면 공식 설명서를 볼 수 있어요.",
-    "'Ctrl + C'는 현재 실행 중인 작업을 멈추고, 'Ctrl + L'은 화면을 깨끗이 지워요.",
-    "'rm'으로 삭제한 파일은 휴지통 없이 바로 지워지니 실행 전에 파일 이름을 꼭 확인해요.",
-    "와일드카드 '*'는 '모든 글자'를 뜻해서 'ls *.txt'처럼 비슷한 파일만 골라 볼 수 있어요.",
-    "미션을 3개, 6개 완료할 때마다 펫이 Lv.2 아기 펭귄, Lv.3 마스터 펭귄으로 성장해요!",
+    "탭(Tab) 키로 긴 파일이나 폴더 이름을 자동 완성해요!",
+    "위쪽 화살표(↑) 키로 방금 입력한 명령어를 다시 불러와요.",
+    "'gsh goal'은 목표 확인, 'gsh hint'는 단계별 힌트예요.",
+    "'pwd'는 지금 내가 있는 현재 폴더 경로를 알려줘요.",
+    "'ls -a'는 점(.)으로 시작하는 숨김 파일까지 모두 보여줘요.",
+    "'cd ..'은 상위 폴더로, 'cd'만 치면 시작 폴더로 이동해요.",
+    "헷갈릴 땐 'gsh pet'을 열어 질문하거나 /pat을 입력해 봐요!",
+    "명령어 뒤에 '--help'나 'man 명령어'를 붙이면 설명서를 봐요.",
+    "'Ctrl + C'는 실행 중단, 'Ctrl + L'은 화면을 깨끗이 지워요.",
+    "'rm'은 휴지통 없이 바로 삭제되니 파일명을 꼭 확인해요.",
+    "'*' 와일드카드로 'ls *.txt'처럼 원하는 파일만 골라 봐요.",
+    "미션 3개, 6개 클리어마다 펫이 Lv.2, Lv.3으로 성장해요!",
 ]
 
 
@@ -61,10 +65,49 @@ def read_pet_name(var_dir):
     path = os.path.join(var_dir, "pet_name")
     try:
         with open(path, "r", encoding="utf-8", errors="replace") as fh:
-            name = fh.readline().strip()
-            return name or DEFAULT_NAME
+            raw = fh.readline()
     except OSError:
         return DEFAULT_NAME
+    cleaned = "".join(
+        ch for ch in raw if not unicodedata.category(ch).startswith("C")
+    ).strip()
+    if not cleaned or len(cleaned) > 12:
+        return DEFAULT_NAME
+    return cleaned
+
+
+def char_width(ch):
+    if unicodedata.combining(ch):
+        return 0
+    cat = unicodedata.category(ch)
+    if cat in ("Mn", "Me", "Cf") or cat.startswith("C"):
+        return 0
+    if unicodedata.east_asian_width(ch) in ("W", "F"):
+        return 2
+    return 1
+
+
+def display_width(text):
+    return sum(char_width(ch) for ch in (text or ""))
+
+
+def truncate_to_width(text, max_width, suffix="..."):
+    if display_width(text) <= max_width:
+        return text
+    suffix_w = display_width(suffix)
+    if max_width <= suffix_w:
+        suffix = ""
+        suffix_w = 0
+    target = max(0, max_width - suffix_w)
+    out = []
+    cur = 0
+    for ch in text:
+        cw = char_width(ch)
+        if cur + cw > target:
+            break
+        out.append(ch)
+        cur += cw
+    return "".join(out) + suffix
 
 
 def write_flag_file(path, content="1\n"):
@@ -172,6 +215,10 @@ def render_bar(pct, width=20, frame_idx=0):
 
 def draw_two_lines(line1, line2, use_ansi, drawn_once):
     if use_ansi:
+        cols = shutil.get_terminal_size((80, 24)).columns
+        max_w = max(40, cols - 2)
+        line1 = truncate_to_width(line1, max_w)
+        line2 = truncate_to_width(line2, max_w)
         if drawn_once:
             sys.stdout.write("\033[1A\r\033[K")
         else:
@@ -221,9 +268,29 @@ def install_ollama_binary(pet_name, real_home, use_ansi):
     result = {"rc": -1, "err": ""}
 
     def _worker():
+        tmp_script = None
         try:
+            fd, tmp_script = tempfile.mkstemp(prefix="ollama_install_", suffix=".sh")
+            os.close(fd)
+            dl = subprocess.run(
+                ["curl", "-fsSL", "-o", tmp_script, "https://ollama.com/install.sh"],
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                check=False,
+            )
+            if dl.returncode != 0 or not os.path.isfile(tmp_script) or os.path.getsize(tmp_script) <= 100:
+                result["rc"] = dl.returncode if dl.returncode != 0 else 1
+                if dl.stdout:
+                    lines = dl.stdout.decode("utf-8", errors="replace").splitlines()
+                    if lines:
+                        result["err"] = lines[-1]
+                if not result["err"]:
+                    result["err"] = "설치 스크립트 다운로드 실패"
+                return
+
             proc = subprocess.Popen(
-                ["sh", "-c", "curl -fsSL https://ollama.com/install.sh | sh"],
+                ["sh", tmp_script],
                 env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
@@ -231,10 +298,18 @@ def install_ollama_binary(pet_name, real_home, use_ansi):
             out_bytes, _ = proc.communicate()
             result["rc"] = proc.returncode
             if proc.returncode != 0 and out_bytes:
-                result["err"] = out_bytes.decode("utf-8", errors="replace").splitlines()[-1]
+                lines = out_bytes.decode("utf-8", errors="replace").splitlines()
+                if lines:
+                    result["err"] = lines[-1]
         except OSError as exc:
             result["rc"] = 1
             result["err"] = str(exc)
+        finally:
+            if tmp_script and os.path.exists(tmp_script):
+                try:
+                    os.remove(tmp_script)
+                except OSError:
+                    pass
 
     thread = threading.Thread(target=_worker, daemon=True)
     thread.start()
@@ -289,6 +364,20 @@ def pull_model_with_progress(pet_name, host, model, use_ansi):
     }
 
     def _worker():
+        parsed = urllib.parse.urlparse(host)
+        hostname = parsed.hostname or "127.0.0.1"
+        port = parsed.port
+        if port is None:
+            port = 443 if parsed.scheme == "https" else 80
+        try:
+            with socket.create_connection((hostname, port), timeout=3.0):
+                pass
+        except OSError as exc:
+            with state["lock"]:
+                state["error"] = f"서버 연결 실패 ({exc})"
+                state["done"] = True
+            return
+
         payload = json.dumps({"name": model, "stream": True}).encode("utf-8")
         req = urllib.request.Request(
             f"{host}/api/pull",
@@ -297,7 +386,7 @@ def pull_model_with_progress(pet_name, host, model, use_ansi):
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=30.0) as resp:
+            with urllib.request.urlopen(req, timeout=180.0) as resp:
                 for raw_line in resp:
                     line = raw_line.decode("utf-8", errors="replace").strip()
                     if not line:
@@ -485,7 +574,23 @@ def run_setup(startup_mode=False):
     return 0
 
 
+def configure_stdio():
+    for stream_name in ("stdout", "stderr"):
+        stream = getattr(sys, stream_name, None)
+        if stream is not None and hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+    if sys.stdin is not None and hasattr(sys.stdin, "reconfigure"):
+        try:
+            sys.stdin.reconfigure(errors="replace")
+        except Exception:
+            pass
+
+
 def main(argv=None):
+    configure_stdio()
     args = list(sys.argv[1:] if argv is None else argv)
     startup_mode = "--startup" in args
     return run_setup(startup_mode=startup_mode)

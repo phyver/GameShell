@@ -6,6 +6,7 @@ import os
 import re
 import socket
 import sys
+sys.dont_write_bytecode = True
 import unicodedata
 import urllib.error
 import urllib.parse
@@ -375,18 +376,17 @@ def get_locale_tag():
 def find_mission_text_file(mission_dir, kind):
     if not mission_dir:
         return None
-    loc = get_locale_tag()
     ko_path = os.path.join(mission_dir, kind, "ko.txt")
     plain_path = os.path.join(mission_dir, f"{kind}.txt")
     en_path = os.path.join(mission_dir, kind, "en.txt")
-    if loc.startswith("ko") and os.path.isfile(ko_path):
-        return ko_path
-    if os.path.isfile(plain_path):
-        return plain_path
-    if os.path.isfile(en_path):
-        return en_path
-    if os.path.isfile(ko_path):
-        return ko_path
+    lang_override = (os.environ.get("LANGUAGE") or "").strip()
+    if lang_override and not lang_override.startswith("ko"):
+        candidates = (plain_path, en_path, ko_path)
+    else:
+        candidates = (ko_path, plain_path, en_path)
+    for candidate in candidates:
+        if os.path.isfile(candidate):
+            return candidate
     return None
 
 
@@ -934,7 +934,23 @@ def run_interactive_lounge(var_dir, mission_nb, mission_dir, is_tty, no_color, u
     return 0
 
 
+def configure_stdio():
+    for stream_name in ("stdout", "stderr"):
+        stream = getattr(sys, stream_name, None)
+        if stream is not None and hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+    if sys.stdin is not None and hasattr(sys.stdin, "reconfigure"):
+        try:
+            sys.stdin.reconfigure(errors="replace")
+        except Exception:
+            pass
+
+
 def main(argv=None):
+    configure_stdio()
     args = list(sys.argv[1:] if argv is None else argv)
     var_dir = get_var_dir()
     mission_nb = get_mission_nb()

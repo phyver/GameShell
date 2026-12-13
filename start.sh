@@ -553,7 +553,7 @@ init_gsh "$@"
 export REAL_HOME="$HOME"
 if [ -z "$GSH_COMMAND" ] && [ -z "$GSH_QUIET_INTRO" ] && [ -t 0 ] && [ -t 1 ] && command -v python3 >/dev/null 2>&1 && [ -f "$GSH_ROOT/lib/pet_setup.py" ]
 then
-  REAL_HOME="$REAL_HOME" GSH_CONFIG="$GSH_CONFIG" python3 "$GSH_ROOT/lib/pet_setup.py" --startup
+  REAL_HOME="$REAL_HOME" GSH_CONFIG="$GSH_CONFIG" python3 -B "$GSH_ROOT/lib/pet_setup.py" --startup
 fi
 export HOME="$GSH_HOME"
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # pet companion entrypoint and check reaction hooks
 
-_gsh_pet_shell_fallback() {
+_gsh_pet_shell_fallback() (
   var_dir="$1"
   mission_nb="$2"
   mission_dir="$3"
@@ -114,11 +114,11 @@ _gsh_pet_shell_fallback() {
   then
     MISSION_NB="$mission_nb" MISSION_DIR="$mission_dir" "$GSH_ROOT/scripts/_gsh_hint"
   fi
-}
+)
 
 _gsh_pet() {
   local _pet_recent=""
-  _pet_recent="$({ fc -ln -8 2>/dev/null || fc -ln 1 2>/dev/null || true; } | sed -e 's/^[[:blank:]]*//' -e 's/[[:blank:]]*$//' | grep -vE '^(#|$|gsh[[:blank:]]+(pet|hint|goal)([[:blank:]]|$)|export([[:blank:]]|$))' | grep -viE '(API_KEY|SECRET|TOKEN|PASSWD|PASSWORD)=' | tail -n 3)"
+  _pet_recent="$({ fc -ln -8 2>/dev/null || fc -ln 1 2>/dev/null || true; } | sed -e 's/^[[:blank:]]*//' -e 's/[[:blank:]]*$//' | grep -vE '^(#|$|export([[:blank:]]|$))' | grep -vE '(^|[[:blank:]])gsh[[:blank:]]+(pet|hint|goal)([[:blank:]]|$)' | grep -viE '(API_KEY|SECRET|TOKEN|PASSWD|PASSWORD)=' | tail -n 3 || true)"
 
   (
     MISSION_NB="${MISSION_NB:-$(_gsh_pcm 2>/dev/null)}"
@@ -133,7 +133,7 @@ _gsh_pet() {
       MISSION_NB="$MISSION_NB" \
       MISSION_DIR="$MISSION_DIR" \
       GSH_PET_RECENT_CMDS="$_pet_recent" \
-        python3 "$GSH_LIB/pet_ui.py" "$@"
+        python3 -B "$GSH_LIB/pet_ui.py" "$@"
     else
       _gsh_pet_shell_fallback "$GSH_VAR" "$MISSION_NB" "$MISSION_DIR" "$@"
     fi
