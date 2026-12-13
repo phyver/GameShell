@@ -76,11 +76,13 @@ _gsh_pet_shell_fallback() (
   i=0
   while [ "$i" -lt "$filled" ]
   do
+    [ -n "$hearts" ] && hearts="${hearts} "
     hearts="${hearts}♥"
     i=$((i + 1))
   done
   while [ "$i" -lt 5 ]
   do
+    [ -n "$hearts" ] && hearts="${hearts} "
     hearts="${hearts}♡"
     i=$((i + 1))
   done

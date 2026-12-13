@@ -24,7 +24,7 @@ TIP_ROTATE_SECONDS = 5.0
 
 BEGINNER_TIPS = [
     "탭(Tab) 키로 긴 파일이나 폴더 이름을 자동 완성해요!",
-    "위쪽 화살표(↑) 키로 방금 입력한 명령어를 다시 불러와요.",
+    "위쪽 방향키를 누르면 방금 입력한 명령어를 다시 불러와요.",
     "'gsh goal'은 목표 확인, 'gsh hint'는 단계별 힌트예요.",
     "'pwd'는 지금 내가 있는 현재 폴더 경로를 알려줘요.",
     "'ls -a'는 점(.)으로 시작하는 숨김 파일까지 모두 보여줘요.",
@@ -213,17 +213,20 @@ def render_bar(pct, width=20, frame_idx=0):
     return "[" + ("#" * filled) + ("-" * (width - filled)) + "]"
 
 
-def draw_two_lines(line1, line2, use_ansi, drawn_once):
+def draw_two_lines(line1, line2, use_ansi, drawn_once=False, header=None):
     if use_ansi:
         cols = shutil.get_terminal_size((80, 24)).columns
         max_w = max(40, cols - 2)
-        line1 = truncate_to_width(line1, max_w)
-        line2 = truncate_to_width(line2, max_w)
-        if drawn_once:
-            sys.stdout.write("\033[1A\r\033[K")
-        else:
-            sys.stdout.write("\r\033[K")
-        sys.stdout.write(line1 + "\n\033[K" + line2)
+        rule = "=" * min(68, max_w)
+        l1 = truncate_to_width(line1, max_w)
+        l2 = truncate_to_width(line2, max_w)
+        sys.stdout.write("\033[H\033[2J")
+        if header:
+            sys.stdout.write(truncate_to_width(header, max_w) + "\n")
+            sys.stdout.write(rule + "\n\n")
+        sys.stdout.write(l1 + "\n\n" + l2 + "\n")
+        if header:
+            sys.stdout.write("\n" + rule + "\n")
         sys.stdout.flush()
     else:
         print(line1)
@@ -231,9 +234,9 @@ def draw_two_lines(line1, line2, use_ansi, drawn_once):
         sys.stdout.flush()
 
 
-def install_ollama_binary(pet_name, real_home, use_ansi):
+def install_ollama_binary(real_home, use_ansi):
     if not (sys.platform.startswith("linux") or sys.platform == "darwin"):
-        print(f"[{pet_name}] 이 OS에서는 공식 사이트(https://ollama.com)에서 Ollama를 설치해 주세요.")
+        print("[안내] 현재 OS에서는 공식 사이트(https://ollama.com)에서 Ollama를 설치해 주세요.")
         return False
 
     sudo_bin = None
@@ -241,13 +244,13 @@ def install_ollama_binary(pet_name, real_home, use_ansi):
     if not is_root:
         sudo_bin = shutil.which("sudo") or ("/usr/bin/sudo" if os.path.exists("/usr/bin/sudo") else None)
         if not sudo_bin:
-            print(f"[{pet_name}] sudo 권한을 찾을 수 없어 자동 설치를 건너뛸게요.")
+            print("[안내] sudo 권한을 찾을 수 없어 자동 설치를 건너뜁니다.")
             return False
-        print(f"[{pet_name}] Ollama 설치를 위해 관리자(sudo) 비밀번호가 필요할 수 있어요.")
+        print("[안내] Ollama 설치를 위해 관리자(sudo) 비밀번호 확인이 필요합니다.")
         try:
             res = subprocess.run([sudo_bin, "-v"], check=False)
             if res.returncode != 0:
-                print(f"[{pet_name}] sudo 인증에 실패했어요. 나중에 'gsh pet setup'으로 다시 시도해 주세요.")
+                print("[안내] sudo 인증에 실패했습니다. 나중에 'gsh pet setup'으로 다시 시도할 수 있습니다.")
                 return False
         except OSError:
             return False
@@ -255,12 +258,12 @@ def install_ollama_binary(pet_name, real_home, use_ansi):
     if not shutil.which("curl"):
         apt = shutil.which("apt-get")
         if apt:
-            print(f"[{pet_name}] curl이 없어 먼저 설치하고 있어요...")
+            print("[안내] 다운로드 도구(curl)를 먼저 설치합니다...")
             prefix = [] if is_root else [sudo_bin]
             subprocess.run(prefix + ["apt-get", "update", "-qq"], check=False)
             subprocess.run(prefix + ["apt-get", "install", "-y", "-qq", "curl", "ca-certificates"], check=False)
         if not shutil.which("curl"):
-            print(f"[{pet_name}] curl 설치가 필요해요. 'sudo apt install curl' 후 'gsh pet setup'을 실행해 주세요.")
+            print("[안내] curl 설치가 필요합니다. 'sudo apt install curl' 후 'gsh pet setup'을 실행해 주세요.")
             return False
 
     env = os.environ.copy()
@@ -316,44 +319,40 @@ def install_ollama_binary(pet_name, real_home, use_ansi):
 
     start_t = time.monotonic()
     frame = 0
-    drawn = False
-    last_plain_t = -10.0
+    printed_plain = False
 
     try:
         if use_ansi:
-            sys.stdout.write("\033[?25l")
+            sys.stdout.write("\033[?1049h\033[?25l")
             sys.stdout.flush()
         while thread.is_alive():
             elapsed = time.monotonic() - start_t
             tip_idx = int(elapsed // TIP_ROTATE_SECONDS) % len(BEGINNER_TIPS)
-            bar = render_bar(None, width=20, frame_idx=frame)
-            l1 = f"[{pet_name} 준비 중] {bar} Ollama 엔진 설치 중... ({int(elapsed)}초)"
-            l2 = f"[기다리는 동안 팁] {BEGINNER_TIPS[tip_idx]}"
+            bar = render_bar(None, width=24, frame_idx=frame)
+            l1 = f"[설치 중] {bar} Ollama 엔진 설치 중... ({int(elapsed)}초)"
+            l2 = f"[도움말] {BEGINNER_TIPS[tip_idx]}"
             if use_ansi:
-                draw_two_lines(l1, l2, True, drawn)
-                drawn = True
-            elif elapsed - last_plain_t >= TIP_ROTATE_SECONDS:
-                draw_two_lines(l1, l2, False, False)
-                last_plain_t = elapsed
+                draw_two_lines(l1, l2, True, header="AI 기능 구성 요소(Ollama 엔진) 설치 중  |  중단: Ctrl+C")
+            elif not printed_plain:
+                draw_two_lines(l1, l2, False)
+                printed_plain = True
             frame += 1
             thread.join(timeout=0.25)
     finally:
         if use_ansi:
-            if drawn:
-                sys.stdout.write("\n")
-            sys.stdout.write("\033[?25h")
+            sys.stdout.write("\033[?1049l\033[?25h")
             sys.stdout.flush()
 
     if result["rc"] != 0:
         detail = f" ({result['err']})" if result["err"] else ""
-        print(f"[{pet_name}] Ollama 설치를 마치지 못했어요{detail}. 오프라인 모드로 진행할게요!")
+        print(f"[안내] Ollama 설치를 마치지 못했습니다{detail}. 오프라인 모드로 진행합니다.")
         return False
 
-    print(f"[{pet_name}] Ollama 엔진 설치가 완료됐어요!")
+    print("[안내] Ollama 엔진 설치가 완료되었습니다.")
     return True
 
 
-def pull_model_with_progress(pet_name, host, model, use_ansi):
+def pull_model_with_progress(host, model, use_ansi):
     state = {
         "lock": threading.Lock(),
         "layers_total": {},
@@ -426,14 +425,12 @@ def pull_model_with_progress(pet_name, host, model, use_ansi):
 
     start_t = time.monotonic()
     frame = 0
-    drawn = False
     max_pct = 0
     last_milestone = -1
-    last_tip_idx = -1
 
     try:
         if use_ansi:
-            sys.stdout.write("\033[?25l")
+            sys.stdout.write("\033[?1049h\033[?25l")
             sys.stdout.flush()
 
         while True:
@@ -455,24 +452,27 @@ def pull_model_with_progress(pet_name, host, model, use_ansi):
                 mb_done = done_bytes / (1024.0 * 1024.0)
                 mb_total = total_bytes / (1024.0 * 1024.0)
                 speed = mb_done / elapsed
-                bar = render_bar(max_pct, width=20)
-                l1 = f"[{pet_name} 준비 중] {bar} {max_pct:3d}% ({mb_done:.1f} / {mb_total:.1f} MB, {speed:.1f} MB/s)"
+                bar = render_bar(max_pct, width=24)
+                l1 = f"[다운로드] {bar} {max_pct:3d}% ({mb_done:.1f} / {mb_total:.1f} MB, {speed:.1f} MB/s)"
             else:
-                bar = render_bar(100 if (done and not err) else None, width=20, frame_idx=frame)
+                bar = render_bar(100 if (done and not err) else None, width=24, frame_idx=frame)
                 short_status = status_txt[:36]
-                l1 = f"[{pet_name} 준비 중] {bar} {short_status}"
+                l1 = f"[다운로드] {bar} {short_status}"
 
-            l2 = f"[기다리는 동안 팁] {BEGINNER_TIPS[tip_idx]}"
+            l2 = f"[도움말] {BEGINNER_TIPS[tip_idx]}"
 
             if use_ansi:
-                draw_two_lines(l1, l2, True, drawn)
-                drawn = True
+                draw_two_lines(
+                    l1,
+                    l2,
+                    True,
+                    header=f"AI 학습 모델('{model}') 다운로드 중  |  중단: Ctrl+C",
+                )
             else:
                 milestone = (max_pct // 25) * 25 if total_bytes > 0 else (0 if last_milestone < 0 else last_milestone)
-                if milestone > last_milestone or tip_idx != last_tip_idx or (done and not err and last_milestone < 100):
-                    draw_two_lines(l1, l2, False, False)
+                if milestone > last_milestone or (done and not err and last_milestone < 100):
+                    draw_two_lines(l1, l2, False)
                     last_milestone = 100 if (done and not err) else milestone
-                    last_tip_idx = tip_idx
 
             if done:
                 break
@@ -480,17 +480,15 @@ def pull_model_with_progress(pet_name, host, model, use_ansi):
             time.sleep(0.25)
     finally:
         if use_ansi:
-            if drawn:
-                sys.stdout.write("\n")
-            sys.stdout.write("\033[?25h")
+            sys.stdout.write("\033[?1049l\033[?25h")
             sys.stdout.flush()
 
     if state["error"]:
-        print(f"[{pet_name}] 모델 다운로드 중 문제가 생겼어요: {state['error']}")
-        print(f"[{pet_name}] 나중에 언제든 'gsh pet setup'으로 이어서 받을 수 있어요!")
+        print(f"[안내] 모델 다운로드 중 오류가 발생했습니다: {state['error']}")
+        print("[안내] 나중에 언제든 'gsh pet setup'으로 이어서 다운로드할 수 있습니다.")
         return False
 
-    print(f"[{pet_name}] '{model}' 준비가 끝났어요! 게임 안에서 'gsh pet'으로 불러 주세요!")
+    print(f"[안내] '{model}' 모델 다운로드가 완료되었습니다. 게임 안에서 'gsh pet'으로 실행할 수 있습니다.")
     return True
 
 
@@ -514,46 +512,47 @@ def run_setup(startup_mode=False):
     reachable, has_model = check_tags(host, model, timeout=1.5)
     if reachable and has_model:
         if not startup_mode:
-            print(f"[{pet_name}] AI 두뇌(Ollama)와 '{model}' 모델이 이미 준비되어 있어요!")
+            print(f"[안내] Ollama 엔진과 '{model}' 모델이 이미 준비되어 있습니다.")
         return 0
 
     ollama_bin = find_ollama_bin()
     if not reachable and ollama_bin and is_local_host(host):
         reachable, has_model = wake_ollama_server(ollama_bin, host, model, real_home, timeout=4.5)
         if reachable and has_model:
-            print(f"[{pet_name}] 잠자고 있던 AI 두뇌(Ollama)를 깨웠어요!")
+            if not startup_mode:
+                print(f"[안내] Ollama 서비스와 '{model}' 모델이 준비되었습니다.")
             return 0
 
     if not reachable and not is_local_host(host):
         if not startup_mode:
-            print(f"[{pet_name}] 원격 Ollama 서버({host})에 연결할 수 없어요. 주소를 확인해 주세요.")
+            print(f"[안내] 원격 Ollama 서버({host})에 연결할 수 없습니다. 주소를 확인해 주세요.")
         return 0
 
     need_binary = (not reachable) and (ollama_bin is None)
     if need_binary:
-        prompt_desc = f"Ollama 엔진과 '{model}' 모델(약 1GB)"
+        prompt_desc = f"Ollama 엔진 및 '{model}' 모델(약 1GB)을"
     else:
-        prompt_desc = f"'{model}' AI 모델(약 1GB)"
+        prompt_desc = f"'{model}' AI 모델(약 1GB)을"
 
     print()
-    print(f"[{pet_name}] 안녕하세요! AI 펫 대화 기능을 쓰려면 {prompt_desc}이 필요해요.")
-    print(f"[{pet_name}] (건너뛰어도 기본 미션, 힌트, /pat, /name 기능은 모두 정상 동작해요!)")
+    print(f"[안내] AI 기능을 사용하려면 {prompt_desc} 다운로드해야 합니다.")
+    print("       (건너뛰어도 기본 튜토리얼과 공식 힌트 기능은 정상적으로 이용할 수 있습니다.)")
     try:
-        answer = input(f"지금 바로 다운로드하고 준비할까요? [Y/n] ").strip().lower()
+        answer = input("지금 다운로드하시겠습니까? [Y/n] ").strip().lower()
     except (EOFError, KeyboardInterrupt):
         print()
-        print(f"[{pet_name}] 나중에 언제든 'gsh pet setup'으로 설치할 수 있어요!")
+        print("[안내] 다운로드를 건너뜁니다. 나중에 'gsh pet setup'으로 설치할 수 있습니다.")
         return 0
 
     if answer not in ("", "y", "yes", "네", "예"):
         if startup_mode:
             write_flag_file(skip_flag, "1\n")
-        print(f"[{pet_name}] 알겠어요! 오프라인 모드로 시작할게요. 원하실 때 'gsh pet setup'을 입력해 주세요!")
+        print("[안내] 다운로드를 건너뛰고 오프라인 모드로 시작합니다. (추후 설치: 'gsh pet setup')")
         return 0
 
     try:
         if need_binary:
-            ok_bin = install_ollama_binary(pet_name, real_home, use_ansi)
+            ok_bin = install_ollama_binary(real_home, use_ansi)
             if not ok_bin:
                 return 0
             ollama_bin = find_ollama_bin()
@@ -561,16 +560,16 @@ def run_setup(startup_mode=False):
             if not reachable and ollama_bin:
                 reachable, has_model = wake_ollama_server(ollama_bin, host, model, real_home, timeout=5.0)
             if not reachable:
-                print(f"[{pet_name}] Ollama 서버가 아직 응답하지 않아요. 터미널에서 'ollama serve' 후 'gsh pet setup'을 실행해 주세요.")
+                print("[안내] Ollama 서버가 아직 응답하지 않습니다. 'ollama serve' 실행 후 'gsh pet setup'을 시도해 주세요.")
                 return 0
             if has_model:
-                print(f"[{pet_name}] '{model}' 모델까지 이미 준비되어 있어요!")
+                print(f"[안내] '{model}' 모델까지 이미 준비되어 있습니다.")
                 return 0
 
-        pull_model_with_progress(pet_name, host, model, use_ansi)
+        pull_model_with_progress(host, model, use_ansi)
     except KeyboardInterrupt:
         print()
-        print(f"[{pet_name}] 다운로드를 잠시 멈췄어요. 나중에 'gsh pet setup'으로 이어서 받을 수 있어요!")
+        print("[안내] 다운로드를 중단했습니다. 나중에 'gsh pet setup'으로 이어서 받을 수 있습니다.")
     return 0
 
 

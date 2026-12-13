@@ -7,6 +7,8 @@ import re
 import socket
 import sys
 sys.dont_write_bytecode = True
+import threading
+import time
 import unicodedata
 import urllib.error
 import urllib.parse
@@ -66,6 +68,81 @@ PET_ART = {
             "    / >🐧    ",
         ],
     },
+}
+
+PET_THINK_ART = {
+    1: [
+        [
+            "     .---.   ",
+            "    ( o_o ) .",
+            "     `---'   ",
+        ],
+        [
+            "    .---.    ",
+            "   ( o_o ) ..",
+            "    `---'    ",
+        ],
+        [
+            "     .---.   ",
+            "    ( -_- )..",
+            "     `---'   ",
+        ],
+        [
+            "      .---.  ",
+            "     ( o_o ).",
+            "      `---'  ",
+        ],
+    ],
+    2: [
+        [
+            "     (\\_/)   ",
+            "    ( •_•) . ",
+            "    / >🐧    ",
+        ],
+        [
+            "     (\\_/)   ",
+            "    ( •_•) o ",
+            "    \\ >🐧    ",
+        ],
+        [
+            "     (\\_/)   ",
+            "    ( -_-) ..",
+            "    / >🐧    ",
+        ],
+        [
+            "     (\\_/)   ",
+            "    ( •_•) O ",
+            "    \\ >🐧    ",
+        ],
+    ],
+    3: [
+        [
+            "     _===_   ",
+            "    ( •_•)* .",
+            "    / >🐧    ",
+        ],
+        [
+            "     _===_   ",
+            "    ( •_•)+ o",
+            "    \\ >🐧    ",
+        ],
+        [
+            "     _===_   ",
+            "    ( -_-)*..",
+            "    / >🐧    ",
+        ],
+        [
+            "     _===_   ",
+            "    ( ^_•)+ O",
+            "    \\ >🐧    ",
+        ],
+    ],
+}
+
+CLI_THINK_FACES = {
+    1: ["( o_o ). ", "( o_o )..", "( -_- )..", "( o_o ). "],
+    2: ["( •_•) . ", "( •_•) o ", "( -_-) ..", "( •_•) O "],
+    3: ["( •_•)* .", "( •_•)+ o", "( -_-)*..", "( ^_•)+ O"],
 }
 
 
@@ -254,7 +331,8 @@ def set_quiet_mode(var_dir, quiet):
 
 def format_hearts(bond):
     filled = max(0, min(5, bond // 20))
-    return ("♥" * filled) + ("♡" * (5 - filled))
+    hearts = (["♥"] * filled) + (["♡"] * (5 - filled))
+    return " ".join(hearts)
 
 
 def char_width(ch):
@@ -670,6 +748,7 @@ def render_box(
     pretty_pwd,
     dialogue_entries,
     pat_mood=False,
+    think_frame=None,
     bubble_text=None,
     no_color=False,
 ):
@@ -680,19 +759,23 @@ def render_box(
     border_rule = color_wrap("+" + ("-" * (BOX_WIDTH - 2)) + "+", "36", no_color)
 
     # Row 2: status header fitted to 68 cols
-    header_right = f"유대감: {hearts} ({bond}/100)  |  미션 {mission_tag}"
+    header_right = f"유대감: {hearts} ({bond}/100) | 미션 {mission_tag}"
     header_left_full = f"[{level_desc}] 이름: {pet_name}"
-    sep = "  |  "
+    sep = " | "
     avail_left = INNER_WIDTH - display_width(sep) - display_width(header_right) - 1
     if avail_left < 10:
-        header_right = f"{hearts}({bond}) | {mission_tag}"
+        header_right = f"{hearts} ({bond}) | {mission_tag}"
         avail_left = max(8, INNER_WIDTH - display_width(sep) - display_width(header_right) - 1)
     header_left = truncate_to_width(header_left_full, avail_left)
     header_plain = " " + header_left + sep + header_right
     row2 = frame_line(header_plain, no_color=no_color)
 
     # Rows 3-5: ASCII art + speech bubble
-    art_lines = PET_ART.get(level, PET_ART[1])["pat" if pat_mood else "normal"]
+    if think_frame is not None:
+        think_frames = PET_THINK_ART.get(level, PET_THINK_ART[1])
+        art_lines = think_frames[think_frame % len(think_frames)]
+    else:
+        art_lines = PET_ART.get(level, PET_ART[1])["pat" if pat_mood else "normal"]
     art_col_width = 16
     if bubble_text is None:
         bubble_text = f"현재 {pretty_pwd} 폴더에 있어요! 무엇이 궁금한가요?"
@@ -882,28 +965,14 @@ def run_interactive_lounge(var_dir, mission_nb, mission_dir, is_tty, no_color, u
                 )
                 continue
 
-            # Regular question to Ollama
+            # Regular question to Ollama (animated thinking motion in alt screen)
             bond = add_pet_bond(var_dir, 5)
             dialogue_entries.append(("user", user_input))
 
-            if use_alt_screen:
-                sys.stdout.write("\033[H\033[2J\033[?25h")
-                thinking_box = render_box(
-                    pet_name=pet_name,
-                    level=level,
-                    bond=bond,
-                    mission_nb=mission_nb,
-                    pretty_pwd=pretty_pwd,
-                    dialogue_entries=dialogue_entries + [("pet", "생각 중이에요...")],
-                    pat_mood=False,
-                    bubble_text="잠시만요, 곰곰이 생각하고 있어요...",
-                    no_color=no_color,
-                )
-                sys.stdout.write(thinking_box + "\n")
-                sys.stdout.flush()
+            res_holder = {"ok": False, "reply": "", "done": False}
 
-            try:
-                ok, reply = call_ollama_chat(
+            def _chat_worker():
+                ok_res, reply_res = call_ollama_chat(
                     question=user_input,
                     chat_history=chat_history,
                     pet_name=pet_name,
@@ -913,9 +982,62 @@ def run_interactive_lounge(var_dir, mission_nb, mission_dir, is_tty, no_color, u
                     mission_nb=mission_nb,
                     mission_dir=mission_dir,
                 )
-            except KeyboardInterrupt:
-                dialogue_entries.append(("pet", "질문을 취소했어요. 다른 궁금한 점이 있나요?"))
-                continue
+                res_holder["ok"] = ok_res
+                res_holder["reply"] = reply_res
+                res_holder["done"] = True
+
+            if use_alt_screen:
+                worker = threading.Thread(target=_chat_worker, daemon=True)
+                worker.start()
+                dot_frames = (".", "..", "...", "..")
+                frame_idx = 0
+                t_start = time.monotonic()
+                try:
+                    while worker.is_alive():
+                        dots = dot_frames[frame_idx % len(dot_frames)]
+                        elapsed = time.monotonic() - t_start
+                        sec_tag = f" ({int(elapsed)}초)" if elapsed >= 2.0 else ""
+                        sys.stdout.write("\033[H\033[2J\033[?25l")
+                        thinking_box = render_box(
+                            pet_name=pet_name,
+                            level=level,
+                            bond=bond,
+                            mission_nb=mission_nb,
+                            pretty_pwd=pretty_pwd,
+                            dialogue_entries=dialogue_entries + [("pet", f"생각 중이에요{dots}{sec_tag}")],
+                            pat_mood=False,
+                            think_frame=frame_idx,
+                            bubble_text=f"곰곰이 생각하고 있어요{dots}",
+                            no_color=no_color,
+                        )
+                        sys.stdout.write(thinking_box + "\n")
+                        sys.stdout.flush()
+                        frame_idx += 1
+                        worker.join(timeout=0.35)
+                except KeyboardInterrupt:
+                    sys.stdout.write("\033[?25h")
+                    sys.stdout.flush()
+                    dialogue_entries.append(("pet", "질문을 취소했어요. 다른 궁금한 점이 있나요?"))
+                    continue
+                finally:
+                    sys.stdout.write("\033[?25h")
+                    sys.stdout.flush()
+                ok, reply = res_holder["ok"], res_holder["reply"]
+            else:
+                try:
+                    ok, reply = call_ollama_chat(
+                        question=user_input,
+                        chat_history=chat_history,
+                        pet_name=pet_name,
+                        level=level,
+                        bond=bond,
+                        fail_count=fail_count,
+                        mission_nb=mission_nb,
+                        mission_dir=mission_dir,
+                    )
+                except KeyboardInterrupt:
+                    dialogue_entries.append(("pet", "질문을 취소했어요. 다른 궁금한 점이 있나요?"))
+                    continue
 
             if ok:
                 chat_history = (
@@ -1016,16 +1138,56 @@ def main(argv=None):
     level = load_pet_level(var_dir)
     bond = add_pet_bond(var_dir, 5)
     fail_count = load_fail_count(var_dir, mission_nb)
-    _ok, reply = call_ollama_chat(
-        question=question,
-        chat_history=[],
-        pet_name=pet_name,
-        level=level,
-        bond=bond,
-        fail_count=fail_count,
-        mission_nb=mission_nb,
-        mission_dir=mission_dir,
-    )
+    if is_tty and not no_color:
+        res_box = {"reply": ""}
+
+        def _oneshot_worker():
+            _ok_res, reply_res = call_ollama_chat(
+                question=question,
+                chat_history=[],
+                pet_name=pet_name,
+                level=level,
+                bond=bond,
+                fail_count=fail_count,
+                mission_nb=mission_nb,
+                mission_dir=mission_dir,
+            )
+            res_box["reply"] = reply_res
+
+        worker = threading.Thread(target=_oneshot_worker, daemon=True)
+        worker.start()
+        faces = CLI_THINK_FACES.get(level, CLI_THINK_FACES[1])
+        dot_frames = (".  ", ".. ", "...", ".. ")
+        idx = 0
+        try:
+            sys.stdout.write("\033[?25l")
+            while worker.is_alive():
+                face = faces[idx % len(faces)]
+                dots = dot_frames[idx % len(dot_frames)]
+                sys.stdout.write(f"\r\033[K{face}  [{pet_name}] 생각 중이에요{dots}")
+                sys.stdout.flush()
+                idx += 1
+                worker.join(timeout=0.3)
+        except KeyboardInterrupt:
+            sys.stdout.write("\r\033[K\033[?25h")
+            sys.stdout.flush()
+            print(f"[{pet_name}] 질문을 취소했어요!")
+            return 0
+        finally:
+            sys.stdout.write("\r\033[K\033[?25h")
+            sys.stdout.flush()
+        reply = res_box["reply"]
+    else:
+        _ok, reply = call_ollama_chat(
+            question=question,
+            chat_history=[],
+            pet_name=pet_name,
+            level=level,
+            bond=bond,
+            fail_count=fail_count,
+            mission_nb=mission_nb,
+            mission_dir=mission_dir,
+        )
     print(f"[{pet_name}] {reply}")
     return 0
 
