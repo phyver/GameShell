@@ -1,0 +1,15 @@
+# Chapters shown by "gsh chapter".
+# One chapter per line, TAB separated:
+#   <first mission directory, as in .config/index.idx>  <title>  <key commands>
+# A chapter runs until the mission before the next chapter.
+# Chapters whose first mission is not in the current index are ignored.
+basic/01_cd_tower	Castle tour: moving around	cd, .., ~
+basic/04_mkdir_chest	Filling the chest: handling files	mkdir, touch, cp, mv, ls -a, ls -l
+basic/10_rm_spiders_cellar	Spider hunt: deleting and wildcards	rm, *, hidden files
+misc/01_cal_nostradamus	Taming the shell	cal, alias, nano, Tab, &, Ctrl-C
+finding_files_maze/01_ls_cd	The garden maze (part 1)	ls, tree, find
+pipe_intro_book_of_potions/01_head	The book of potions: pipes	head, tail, cat, |
+processes/01_ps_kill	Catching the imp: processes	ps, kill, pstree
+stdin_stdout_stderr/01_stdin_additions	Merlin's library: input and output	<, >, 2>
+permissions/01_chmod_x_dir_king_quarter	The king's safe: permissions	chmod
+finding_files_maze/04_find_2	The final journey	find, xargs, grep, |, tr
