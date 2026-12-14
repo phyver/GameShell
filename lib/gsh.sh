@@ -268,6 +268,7 @@ Aborting.")" >&2
         exit 1
       fi
       color_echo yellow "$(eval_gettext "Error: mission \$MISSION_NB is cancelled because some dependencies are not met.")" >&2
+      _gsh_deps --mission "$MISSION_DIR" "$MISSION_NB" >&2
       GSH_CANCELLED=$GSH_CANCELLED:$MISSION_NB
       __log_action "$MISSION_NB" "CANCEL_DEP_PB"
       __gsh_start "$((MISSION_NB + 1))"

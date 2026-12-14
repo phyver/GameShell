@@ -26,6 +26,10 @@ gsh chapter [N]
   if N is given, go to the first mission of chapter N
   (locked chapters need the admin password)
 
+gsh deps
+  check the programs needed by the missions and offer to install
+  the missing ones
+
 gsh hint [N|all]
   show a hint for the current mission
   if N or all is given, show hint N or all hints

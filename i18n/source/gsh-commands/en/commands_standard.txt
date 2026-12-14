@@ -15,6 +15,10 @@
 	if __N__ is given, go to the first mission of chapter __N__ +
 	(locked chapters need the admin password)
 
+**gsh deps**::
+	check the programs needed by the missions and offer to install +
+	the missing ones
+
 **gsh hint** [__N__|__all__]::
 	show a hint for the current mission +
 	if __N__ or __all__ is given, show hint __N__ or all hints
