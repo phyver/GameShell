@@ -551,6 +551,11 @@ init_gsh "$@"
 
 # change the HOME dir, but save the "real" one in a variable
 export REAL_HOME="$HOME"
+# check the programs needed by some missions, and offer to install them
+if [ -z "$GSH_COMMAND" ] && [ -z "$GSH_QUIET_INTRO" ] && [ -t 0 ] && [ -t 1 ]
+then
+  GSH_CONFIG="$GSH_CONFIG" sh "$GSH_ROOT/scripts/_gsh_deps" --startup
+fi
 if [ -z "$GSH_COMMAND" ] && [ -z "$GSH_QUIET_INTRO" ] && [ -t 0 ] && [ -t 1 ] && command -v python3 >/dev/null 2>&1 && [ -f "$GSH_ROOT/lib/pet_setup.py" ]
 then
   REAL_HOME="$REAL_HOME" GSH_CONFIG="$GSH_CONFIG" python3 -B "$GSH_ROOT/lib/pet_setup.py" --startup

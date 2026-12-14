@@ -1,0 +1,156 @@
+#!/usr/bin/env sh
+
+# Check the external programs some missions need, and help installing them.
+#
+#   _gsh_deps                  list missing programs and offer to install them
+#                              (also available in game as "gsh deps")
+#   _gsh_deps --startup        same, but silent when nothing is missing and
+#                              not asked again once the player declined
+#   _gsh_deps --mission DIR N  explain how to install what mission N (in DIR)
+#                              is missing, and how to come back to it
+
+GSH_ROOT=$(cd "$(dirname "$0")/.." && pwd -P)
+GSH_CONFIG=${GSH_CONFIG:-$GSH_ROOT/.config}
+PATH=$PATH:$GSH_ROOT/scripts
+export TEXTDOMAINDIR="${TEXTDOMAINDIR:-$GSH_ROOT/locale}"
+export TEXTDOMAIN=gsh
+
+. gsh_gettext.sh
+
+# command <TAB> Debian/Ubuntu package <TAB> missions (directories) needing it
+DEPS_TABLE='cal	ncal	misc/01_cal_nostradamus
+nano	nano	misc/02_nano_journal
+xeyes	x11-apps	intermediate/04_bg_xeyes
+ps	procps	intermediate/04_bg_xeyes processes/01_ps_kill processes/02_ps_kill_signal processes/03_pstree_kill
+pstree	psmisc	processes/03_pstree_kill
+man	man-db	permissions/01_chmod_x_dir_king_quarter permissions/02_chmod_r_file_king_quarter'
+
+# print "<mission number> <mission directory>" for the missions of the game
+mission_numbers() {
+  [ -f "$GSH_CONFIG/index.idx" ] || return 0
+  awk '{ sub(/\r$/, ""); sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+$/, "") }
+       $0 == "" || /^#/ || /^!/ { next }
+       { sub(/^\.\//, ""); print ++n, $0 }' "$GSH_CONFIG/index.idx"
+}
+
+# print "<command> <package> <mission numbers, comma separated>" for each
+# missing program used by a mission of the game
+missing_deps() {
+  numbers=$(mission_numbers)
+  echo "$DEPS_TABLE" | while IFS='	' read -r cmd pkg dirs
+  do
+    command -v "$cmd" >/dev/null 2>&1 && continue
+    nbs=""
+    for dir in $dirs
+    do
+      nb=$(echo "$numbers" | awk -v d="$dir" '$2 == d { print $1; exit }')
+      [ -n "$nb" ] && nbs="${nbs:+$nbs, }$nb"
+    done
+    [ -n "$nbs" ] && printf '%s %s %s\n' "$cmd" "$pkg" "$nbs"
+  done
+}
+
+install_packages() {
+  if ! command -v apt-get >/dev/null 2>&1
+  then
+    return 1
+  fi
+  if [ "$(id -u)" -eq 0 ]
+  then
+    apt-get update -qq && apt-get install -y "$@"
+  elif command -v sudo >/dev/null 2>&1
+  then
+    sudo apt-get update -qq && sudo apt-get install -y "$@"
+  else
+    return 1
+  fi
+}
+
+check_and_install() {
+  startup=$1
+  missing=$(missing_deps)
+
+  if [ -z "$missing" ]
+  then
+    [ -z "$startup" ] && echo "$(gettext "All the programs needed by the missions are installed.")"
+    return 0
+  fi
+
+  if [ -n "$startup" ] && [ -f "$GSH_CONFIG/deps_skip_setup" ]
+  then
+    return 0
+  fi
+
+  packages=$(echo "$missing" | awk '{ print $2 }' | sort -u | tr '\n' ' ' | sed 's/ $//')
+
+  echo
+  echo "$(gettext "Some programs needed by the missions are not installed:")"
+  echo "$missing" | while read -r cmd pkg nbs
+  do
+    # shellcheck disable=SC2059
+    printf "  - $(gettext "%s (package %s): missions %s")\n" "$cmd" "$pkg" "$nbs"
+  done
+  echo "$(gettext "Without them, these missions are skipped automatically.")"
+
+  if ! command -v apt-get >/dev/null 2>&1
+  then
+    echo "$(eval_gettext "Please install these packages with your package manager: \$packages")"
+    [ -n "$startup" ] && echo "1" > "$GSH_CONFIG/deps_skip_setup"
+    return 0
+  fi
+
+  printf "%s " "$(gettext "Install them now (administrator password needed)? [Y/n]")"
+  read -r answer || answer=n
+  case "$answer" in
+    "" | y | Y | yes | YES | "$(gettext "y")" | "$(gettext "Y")" | 네 | 예 | 응 | ㅇ)
+      if install_packages $packages
+      then
+        echo "$(gettext "The programs were installed.")"
+        return 0
+      fi
+      echo "$(gettext "The installation failed. You can install them later with:")"
+      ;;
+    *)
+      [ -n "$startup" ] && echo "1" > "$GSH_CONFIG/deps_skip_setup"
+      echo "$(gettext "Skipping the installation. You can install them later with:")"
+      ;;
+  esac
+  echo "    sudo apt install $packages"
+  echo "$(gettext "(or with the command 'gsh deps' inside the game)")"
+  return 0
+}
+
+mission_help() {
+  dir=$1
+  MISSION_NB=$2
+  packages=""
+  for line in $(echo "$DEPS_TABLE" | awk -F'\t' -v d="$dir" '
+                  { n = split($3, ds, " "); for (i = 1; i <= n; i++) if (length(d) >= length(ds[i]) && substr(d, length(d) - length(ds[i]) + 1) == ds[i]) { print $1 ":" $2; break } }')
+  do
+    cmd=${line%%:*}
+    pkg=${line#*:}
+    command -v "$cmd" >/dev/null 2>&1 && continue
+    packages="${packages:+$packages }$pkg"
+  done
+
+  if [ -n "$packages" ]
+  then
+    echo "$(gettext "To play this mission, install the missing program:")"
+    echo "    sudo apt install $packages"
+  else
+    echo "$(gettext "To play this mission, fix the problem shown above.")"
+  fi
+  echo "$(eval_gettext "Then type 'gsh goto \$MISSION_NB' to come back to this mission.")"
+}
+
+case "$1" in
+  --startup)
+    check_and_install startup
+    ;;
+  --mission)
+    mission_help "$2" "$3"
+    ;;
+  *)
+    check_and_install
+    ;;
+esac

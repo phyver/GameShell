@@ -136,7 +136,7 @@ msgstr  ""
 
 #, sh-format
 msgid   "Error: mission $MISSION_NB is cancelled because some dependencies are not met."
-msgstr  ""
+msgstr  "오류: 필요한 프로그램이 없어 $MISSION_NB번 미션을 건너뜁니다."
 
 #, sh-format
 msgid   "Error: no gsh command given."
@@ -433,3 +433,45 @@ msgstr  "  \"gsh chapter N\"으로 N장의 첫 미션으로 이동합니다."
 
 msgid   "  Locked chapters need the admin password."
 msgstr  "  잠긴 챕터는 관리자 비밀번호가 필요합니다."
+
+msgid   "All the programs needed by the missions are installed."
+msgstr  "미션에 필요한 프로그램이 모두 설치되어 있습니다."
+
+msgid   "Some programs needed by the missions are not installed:"
+msgstr  "일부 미션에 필요한 프로그램이 설치되어 있지 않습니다:"
+
+#, c-format
+msgid   "%s (package %s): missions %s"
+msgstr  "%s (패키지 %s): %s번 미션"
+
+msgid   "Without them, these missions are skipped automatically."
+msgstr  "설치하지 않으면 해당 미션은 자동으로 건너뛰게 됩니다."
+
+#, sh-format
+msgid   "Please install these packages with your package manager: $packages"
+msgstr  "패키지 관리자로 다음 패키지를 설치해 주세요: $packages"
+
+msgid   "Install them now (administrator password needed)? [Y/n]"
+msgstr  "지금 설치하시겠습니까? (관리자 비밀번호 필요) [Y/n]"
+
+msgid   "The programs were installed."
+msgstr  "프로그램 설치가 완료되었습니다."
+
+msgid   "The installation failed. You can install them later with:"
+msgstr  "설치에 실패했습니다. 나중에 다음 명령으로 설치할 수 있습니다:"
+
+msgid   "Skipping the installation. You can install them later with:"
+msgstr  "설치를 건너뜁니다. 나중에 다음 명령으로 설치할 수 있습니다:"
+
+msgid   "(or with the command 'gsh deps' inside the game)"
+msgstr  "(게임 안에서 'gsh deps' 명령으로도 설치할 수 있습니다)"
+
+msgid   "To play this mission, install the missing program:"
+msgstr  "이 미션을 하려면 필요한 프로그램을 설치하세요:"
+
+msgid   "To play this mission, fix the problem shown above."
+msgstr  "이 미션을 하려면 위에 안내된 문제를 해결하세요."
+
+#, sh-format
+msgid   "Then type 'gsh goto $MISSION_NB' to come back to this mission."
+msgstr  "설치한 뒤 'gsh goto $MISSION_NB'를 입력하면 이 미션으로 돌아올 수 있습니다."

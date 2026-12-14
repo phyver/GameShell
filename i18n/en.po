@@ -441,3 +441,45 @@ msgstr  "  \"gsh chapter N\" goes to the first mission of chapter N."
 
 msgid   "  Locked chapters need the admin password."
 msgstr  "  Locked chapters need the admin password."
+
+msgid   "All the programs needed by the missions are installed."
+msgstr  "All the programs needed by the missions are installed."
+
+msgid   "Some programs needed by the missions are not installed:"
+msgstr  "Some programs needed by the missions are not installed:"
+
+#, c-format
+msgid   "%s (package %s): missions %s"
+msgstr  "%s (package %s): missions %s"
+
+msgid   "Without them, these missions are skipped automatically."
+msgstr  "Without them, these missions are skipped automatically."
+
+#, sh-format
+msgid   "Please install these packages with your package manager: $packages"
+msgstr  "Please install these packages with your package manager: $packages"
+
+msgid   "Install them now (administrator password needed)? [Y/n]"
+msgstr  "Install them now (administrator password needed)? [Y/n]"
+
+msgid   "The programs were installed."
+msgstr  "The programs were installed."
+
+msgid   "The installation failed. You can install them later with:"
+msgstr  "The installation failed. You can install them later with:"
+
+msgid   "Skipping the installation. You can install them later with:"
+msgstr  "Skipping the installation. You can install them later with:"
+
+msgid   "(or with the command 'gsh deps' inside the game)"
+msgstr  "(or with the command 'gsh deps' inside the game)"
+
+msgid   "To play this mission, install the missing program:"
+msgstr  "To play this mission, install the missing program:"
+
+msgid   "To play this mission, fix the problem shown above."
+msgstr  "To play this mission, fix the problem shown above."
+
+#, sh-format
+msgid   "Then type 'gsh goto $MISSION_NB' to come back to this mission."
+msgstr  "Then type 'gsh goto $MISSION_NB' to come back to this mission."
