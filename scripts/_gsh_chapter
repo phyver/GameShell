@@ -1,0 +1,40 @@
+#!/usr/bin/env sh
+
+# list the chapters of the game ("gsh chapter"), or print the number of the
+# first mission of a chapter ("_gsh_chapter start N", used by "gsh chapter N")
+
+. gsh_gettext.sh
+
+GSH_ROOT=$(cd "$(dirname "$0")/.." && pwd -P)
+GSH_CONFIG=$GSH_ROOT/.config
+
+# we need access to wcwidth.awk and _gsh_pcm
+PATH=$PATH:$GSH_ROOT/scripts
+
+CHAPTER_FILE=$(eval_gettext '$GSH_ROOT/i18n/chapters/en.txt')
+[ -f "$CHAPTER_FILE" ] || CHAPTER_FILE=$GSH_ROOT/i18n/chapters/en.txt
+
+if command -v gawk >/dev/null
+then
+  AWK=gawk
+else
+  AWK=awk
+fi
+
+MODE=list
+TARGET=""
+if [ "$1" = "start" ]
+then
+  MODE=start
+  TARGET=$2
+fi
+
+$AWK -v MODE="$MODE" \
+     -v TARGET="$TARGET" \
+     -v CURRENT="$(_gsh_pcm)" \
+     -v COLOR="$GSH_COLOR" \
+     -v INDEX_FILE="$GSH_CONFIG/index.idx" \
+     -v CHAPTER_FILE="$CHAPTER_FILE" \
+     -f "$GSH_ROOT/scripts/wcwidth.awk" \
+     -f "$GSH_ROOT/scripts/_gsh_chapter.awk" \
+     "$GSH_CONFIG/missions.log"

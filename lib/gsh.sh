@@ -662,7 +662,7 @@ gsh() {
   if [ -z "$cmd" ]
   then
         echo "$(eval_gettext "Error: no gsh command given.")" >&2
-        echo "$(eval_gettext "Use one of the following commands:")  check, goal, hint, pet, help, reset" >&2
+        echo "$(eval_gettext "Use one of the following commands:")  check, goal, hint, chapter, pet, help, reset" >&2
         export TEXTDOMAIN=$_TEXTDOMAIN
         unset _TEXTDOMAIN
         return 1
@@ -732,6 +732,25 @@ gsh() {
       __gsh_start "$@"
       ;;
 
+    "chapter")
+      if [ -z "$1" ]
+      then
+        _gsh_chapter
+        ret=$?
+      else
+        local CHAPTER_START CHAPTER="$1"
+        if ! CHAPTER_START="$(_gsh_chapter start "$CHAPTER")"
+        then
+          echo "$(eval_gettext "Error: unknown chapter '\$CHAPTER'. Use 'gsh chapter' to list the chapters.")" >&2
+          ret=1
+        else
+          # same rules as "gsh goto": going forward needs the admin password
+          gsh goto "$CHAPTER_START"
+          ret=$?
+        fi
+      fi
+      ;;
+
     "help")
       _gsh_help
       ;;
@@ -762,7 +781,7 @@ gsh() {
         ret=$?
       else
         echo "$(eval_gettext "Error: unknown gsh command '\$cmd'.")" >&2
-        echo "$(eval_gettext "Use one of the following commands:")  check, goal, hint, pet, help, reset" >&2
+        echo "$(eval_gettext "Use one of the following commands:")  check, goal, hint, chapter, pet, help, reset" >&2
         export TEXTDOMAIN=$_TEXTDOMAIN
         unset _TEXTDOMAIN
         return 1

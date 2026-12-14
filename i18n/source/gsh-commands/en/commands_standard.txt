@@ -10,6 +10,11 @@
 	show the current mission's goal +
 	if __N__ is given, show the goal for mission __N__
 
+**gsh chapter** [__N__]::
+	list the chapters and your progress in each one +
+	if __N__ is given, go to the first mission of chapter __N__ +
+	(locked chapters need the admin password)
+
 **gsh hint** [__N__|__all__]::
 	show a hint for the current mission +
 	if __N__ or __all__ is given, show hint __N__ or all hints

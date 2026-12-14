@@ -406,3 +406,38 @@ msgstr  "KEEP GOING, ADVENTURER!"
 
 msgid   "OTHER RECORDS"
 msgstr  "OTHER RECORDS"
+
+#, sh-format
+msgid   "$GSH_ROOT/i18n/chapters/en.txt"
+msgstr  "$GSH_ROOT/i18n/chapters/en.txt"
+
+#, sh-format
+msgid   "Error: unknown chapter '$CHAPTER'. Use 'gsh chapter' to list the chapters."
+msgstr  "Error: unknown chapter '$CHAPTER'. Use 'gsh chapter' to list the chapters."
+
+msgid   "No chapter is defined for the current missions."
+msgstr  "No chapter is defined for the current missions."
+
+msgid   "CHAPTERS"
+msgstr  "CHAPTERS"
+
+msgid   "done"
+msgstr  "done"
+
+msgid   "in progress"
+msgstr  "in progress"
+
+msgid   "open"
+msgstr  "open"
+
+msgid   "locked"
+msgstr  "locked"
+
+msgid   "  Current mission: %d"
+msgstr  "  Current mission: %d"
+
+msgid   "  \"gsh chapter N\" goes to the first mission of chapter N."
+msgstr  "  \"gsh chapter N\" goes to the first mission of chapter N."
+
+msgid   "  Locked chapters need the admin password."
+msgstr  "  Locked chapters need the admin password."

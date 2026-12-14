@@ -398,3 +398,38 @@ msgstr  "계속 나아가세요, 모험가님!"
 
 msgid   "OTHER RECORDS"
 msgstr  "기타 기록"
+
+#, sh-format
+msgid   "$GSH_ROOT/i18n/chapters/en.txt"
+msgstr  "$GSH_ROOT/i18n/chapters/ko.txt"
+
+#, sh-format
+msgid   "Error: unknown chapter '$CHAPTER'. Use 'gsh chapter' to list the chapters."
+msgstr  "오류: '$CHAPTER'번 챕터는 없습니다. 'gsh chapter'로 챕터 목록을 확인하세요."
+
+msgid   "No chapter is defined for the current missions."
+msgstr  "현재 미션 구성에는 정의된 챕터가 없습니다."
+
+msgid   "CHAPTERS"
+msgstr  "챕터 목록"
+
+msgid   "done"
+msgstr  "완료"
+
+msgid   "in progress"
+msgstr  "진행 중"
+
+msgid   "open"
+msgstr  "이동 가능"
+
+msgid   "locked"
+msgstr  "잠김"
+
+msgid   "  Current mission: %d"
+msgstr  "  현재 미션: %d번"
+
+msgid   "  \"gsh chapter N\" goes to the first mission of chapter N."
+msgstr  "  \"gsh chapter N\"으로 N장의 첫 미션으로 이동합니다."
+
+msgid   "  Locked chapters need the admin password."
+msgstr  "  잠긴 챕터는 관리자 비밀번호가 필요합니다."

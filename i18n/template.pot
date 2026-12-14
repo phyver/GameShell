@@ -386,3 +386,38 @@ msgstr  ""
 
 msgid   "OTHER RECORDS"
 msgstr  ""
+
+#, sh-format
+msgid   "$GSH_ROOT/i18n/chapters/en.txt"
+msgstr  ""
+
+#, sh-format
+msgid   "Error: unknown chapter '$CHAPTER'. Use 'gsh chapter' to list the chapters."
+msgstr  ""
+
+msgid   "No chapter is defined for the current missions."
+msgstr  ""
+
+msgid   "CHAPTERS"
+msgstr  ""
+
+msgid   "done"
+msgstr  ""
+
+msgid   "in progress"
+msgstr  ""
+
+msgid   "open"
+msgstr  ""
+
+msgid   "locked"
+msgstr  ""
+
+msgid   "  Current mission: %d"
+msgstr  ""
+
+msgid   "  \"gsh chapter N\" goes to the first mission of chapter N."
+msgstr  ""
+
+msgid   "  Locked chapters need the admin password."
+msgstr  ""
