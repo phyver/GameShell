@@ -13,40 +13,55 @@ _mission_check() {
     return 1
   fi
 
-  EDITOR=${EDITOR:-nano}
-  cmd=$(echo "$cmd" | sed "s/\\\$EDITOR/$EDITOR/g")
+  # accept the usual terminal editors as well as the one in $EDITOR, so that
+  # beginners can use vim without having to set EDITOR first
+  local editor_var=${EDITOR:-nano}
+  cmd=$(echo "$cmd" | sed "s#\\\$EDITOR#$editor_var#g")
 
-  case "$cmd" in
-    *$EDITOR*)
-      # "cd /" to detect
-      # alias journal="nano journal.txt"
-      # used from the Chest
-      local target_path
-      target_path="$(cd / ; eval "${cmd/$EDITOR/readlink-f}" 2>/dev/null)"
-      if [ "$target_path" = "$(readlink-f "$GSH_CHEST/$(gettext "journal").txt" 2>/dev/null)" ]
-      then
-        return 0
-      else
-        target_path="${cmd// *$EDITOR */}"
-        echo "$(eval_gettext "It seems you alias doesn't refer to the appropriate file (\$target_path).
+  local editor="" ed
+  for ed in "$editor_var" nano vim vi
+  do
+    case " $cmd " in
+      *" $ed "*)
+        editor=$ed
+        break
+        ;;
+    esac
+  done
+
+  if [ -n "$editor" ]
+  then
+    # "cd /" to detect
+    # alias journal="nano journal.txt"
+    # used from the Chest
+    local padded=" $cmd "
+    padded="${padded/ $editor / readlink-f }"
+    local target_path
+    target_path="$(cd / ; eval "$padded" 2>/dev/null)"
+    if [ "$target_path" = "$(readlink-f "$GSH_CHEST/$(gettext "journal").txt" 2>/dev/null)" ]
+    then
+      return 0
+    else
+      target_path="${padded#* readlink-f }"
+      target_path="${target_path% }"
+      echo "$(eval_gettext "It seems you alias doesn't refer to the appropriate file (\$target_path).
 Make sure to use an absolute path...")"
-        # save real journal.txt from the chest
-        [ -f "$GSH_CHEST/journal.txt" ] && cp "$GSH_CHEST"/journal.txt "$GSH_TMP/journal.txt"
-        find "$GSH_HOME" -iname "*$(gettext "journal")*" -print0 | xargs -0 rm -rf
-        [ -f "$GSH_TMP/journal.txt" ] && cp "$GSH_TMP"/journal.txt "$GSH_CHEST/journal.txt"
-        return 1
-      fi
-
-      ;;
-    *)
-      echo "$(eval_gettext "Your alias doesn't use the command '\$EDITOR'...")"
       # save real journal.txt from the chest
       [ -f "$GSH_CHEST/journal.txt" ] && cp "$GSH_CHEST"/journal.txt "$GSH_TMP/journal.txt"
       find "$GSH_HOME" -iname "*$(gettext "journal")*" -print0 | xargs -0 rm -rf
       [ -f "$GSH_TMP/journal.txt" ] && cp "$GSH_TMP"/journal.txt "$GSH_CHEST/journal.txt"
       return 1
-      ;;
-  esac
+    fi
+  else
+    # shellcheck disable=SC2034
+    local EDITOR="nano / vim"
+    echo "$(eval_gettext "Your alias doesn't use the command '\$EDITOR'...")"
+    # save real journal.txt from the chest
+    [ -f "$GSH_CHEST/journal.txt" ] && cp "$GSH_CHEST"/journal.txt "$GSH_TMP/journal.txt"
+    find "$GSH_HOME" -iname "*$(gettext "journal")*" -print0 | xargs -0 rm -rf
+    [ -f "$GSH_TMP/journal.txt" ] && cp "$GSH_TMP"/journal.txt "$GSH_CHEST/journal.txt"
+    return 1
+  fi
 }
 
 _mission_check
