@@ -33,3 +33,10 @@ nano FILE
     Control-w     문자열 검색
 
   참고: Control-s 또는 Control-z는 사용하지 마세요.
+
+vim FILE
+  nano 대신 vim을 사용해도 됩니다. (vim에 익숙한 경우)
+    i             입력 모드로 전환 (글자 입력 시작)
+    Esc           입력 모드 종료
+    :wq Enter     저장하고 종료
+    :q! Enter     저장하지 않고 종료 (막혔을 때)

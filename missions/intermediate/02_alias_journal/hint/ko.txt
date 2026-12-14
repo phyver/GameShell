@@ -15,3 +15,13 @@ journal 파일은 보관함(Chest)에 있습니다. 아래 명령으로 별칭�
 
   alias journal='nano ~/Forest/Hut/Chest/journal.txt'
   gsh check
+
+참고: vim을 사용하는 경우
+========================
+
+nano 대신 vim으로 journal 파일을 편집하고 싶다면 별칭에 vim을 사용해도 됩니다.
+
+  alias journal='vim ~/Forest/Hut/Chest/journal.txt'
+  gsh check
+
+vim에서 저장 후 종료는 'Esc'를 누른 뒤 ':wq' 입력 후 'Enter'입니다.
